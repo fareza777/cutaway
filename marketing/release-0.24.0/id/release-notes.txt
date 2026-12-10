@@ -1,0 +1,1 @@
+Jelajahi Lokomotif Uap 4-6-2 baru dengan 37 komponen interaktif, animasi roda & mekanisme katup, panduan 8 langkah, dan 10 soal kuis (kini 41 objek). Dilengkapi mode Cara Kerja 3D interaktif, tampilan kisi 2 kolom, Pencapaian & Hadiah Belajar Harian, kontrol kecepatan animasi & sudut kamera, Petunjuk 3D di kuis, serta perbaikan grafis untuk GPU Mali.

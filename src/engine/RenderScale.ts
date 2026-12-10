@@ -23,7 +23,13 @@ import * as THREE from 'three';
  * a flagship — a phone that can afford more simply renders at 1:1 because its
  * screen is already under the budget.
  */
-const PIXEL_BUDGET = 1_150_000;
+export type QualityPreset = 'auto' | 'balanced' | 'high';
+
+const PIXEL_BUDGETS: Record<QualityPreset, number> = {
+  balanced: 1_150_000,
+  auto: 1_450_000,
+  high: 2_600_000,
+};
 
 export class RenderScale {
   private target: THREE.WebGLRenderTarget | null = null;
@@ -32,6 +38,9 @@ export class RenderScale {
   private quad: THREE.Mesh;
   private material: THREE.MeshBasicMaterial;
   private scale = 1;
+  private quality: QualityPreset = 'auto';
+  private lastWidth = 0;
+  private lastHeight = 0;
 
   constructor() {
     this.material = new THREE.MeshBasicMaterial({
@@ -53,9 +62,20 @@ export class RenderScale {
     return this.scale;
   }
 
+  setQuality(quality: QualityPreset) {
+    if (this.quality === quality) return;
+    this.quality = quality;
+    if (this.lastWidth > 0 && this.lastHeight > 0) {
+      this.resize(this.lastWidth, this.lastHeight);
+    }
+  }
+
   resize(width: number, height: number) {
+    this.lastWidth = width;
+    this.lastHeight = height;
     const pixels = width * height;
-    this.scale = pixels <= PIXEL_BUDGET ? 1 : Math.sqrt(PIXEL_BUDGET / pixels);
+    const budget = PIXEL_BUDGETS[this.quality];
+    this.scale = pixels <= budget ? 1 : Math.sqrt(budget / pixels);
     const w = Math.max(1, Math.round(width * this.scale));
     const h = Math.max(1, Math.round(height * this.scale));
 

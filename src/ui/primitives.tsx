@@ -10,8 +10,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
-
+import { tactileTap } from './feedback';
 import { useColors, useReadableAccent } from '@/state/settings';
 import { alpha, radius, space, type } from './theme';
 
@@ -65,7 +64,7 @@ export const Touchable = forwardRef<View, TouchProps>(function Touchable(
       ref={ref}
       {...rest}
       onPress={(event) => {
-        if (haptic) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (haptic) tactileTap();
         onPress?.(event);
       }}
       style={({ pressed }) => [{ opacity: pressed ? 0.72 : 1 }, style]}

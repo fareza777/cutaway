@@ -15,7 +15,7 @@ import { runOnJS } from 'react-native-reanimated';
 
 import { CutawayViewer, type ViewerEvents } from '@/engine/CutawayViewer';
 import { Text } from './primitives';
-import { useColors, useThemeMode } from '@/state/settings';
+import { useColors, useSettings, useThemeMode } from '@/state/settings';
 import { space } from './theme';
 import { useScreenActive } from './useScreenActive';
 
@@ -37,6 +37,9 @@ export function Viewport({ events, onReady, interactive = true, active = true }:
   const mode = useThemeMode();
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const quality = useSettings((state) => state.quality);
+  const qualityRef = useRef(quality);
+  qualityRef.current = quality;
   const viewerRef = useRef<CutawayViewer | null>(null);
   const eventsRef = useRef(events);
   eventsRef.current = events;
@@ -69,6 +72,10 @@ export function Viewport({ events, onReady, interactive = true, active = true }:
   }, [mode]);
 
   useEffect(() => {
+    viewerRef.current?.setQuality(quality);
+  }, [quality]);
+
+  useEffect(() => {
     viewerRef.current?.setActive(activeRef.current && layout.current.width > 0 && layout.current.height > 0);
   }, [screenActive, active]);
 
@@ -90,6 +97,7 @@ export function Viewport({ events, onReady, interactive = true, active = true }:
         // The stage is built dark; adopt the stored preference before the first
         // frame so a light-theme user never sees a black flash.
         viewer.setTheme(modeRef.current);
+        viewer.setQuality(qualityRef.current);
         onReady(viewer);
       } catch (cause) {
         // This used to set local state only, which rendered an opaque black
@@ -132,6 +140,11 @@ export function Viewport({ events, onReady, interactive = true, active = true }:
     viewerRef.current?.tap(x * scale, y * scale);
   }, []);
 
+  const doubleTap = useCallback((x: number, y: number) => {
+    const scale = pixelScale();
+    viewerRef.current?.doubleTap(x * scale, y * scale);
+  }, []);
+
   const pan = Gesture.Pan()
     .enabled(interactive)
     .averageTouches(true)
@@ -147,6 +160,15 @@ export function Viewport({ events, onReady, interactive = true, active = true }:
       runOnJS(zoom)(1 / Math.max(event.scaleChange, 0.001));
     });
 
+  const doublePress = Gesture.Tap()
+    .enabled(interactive)
+    .numberOfTaps(2)
+    .maxDistance(18)
+    .maxDelay(260)
+    .onEnd((event, success) => {
+      if (success) runOnJS(doubleTap)(event.x, event.y);
+    });
+
   // A tap only fires when the finger barely moved, so it never fights the pan.
   const press = Gesture.Tap()
     .enabled(interactive)
@@ -156,7 +178,8 @@ export function Viewport({ events, onReady, interactive = true, active = true }:
       if (success) runOnJS(tap)(event.x, event.y);
     });
 
-  const gesture = Gesture.Simultaneous(pan, pinch, press);
+  const taps = Gesture.Exclusive(doublePress, press);
+  const gesture = Gesture.Simultaneous(pan, pinch, taps);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg }]} onLayout={onLayout}>

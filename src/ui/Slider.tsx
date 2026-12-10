@@ -14,6 +14,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { useColors, useReadableAccent } from '@/state/settings';
+import { tactileDetent } from './feedback';
 import { alpha, radius, space } from './theme';
 import { Text } from './primitives';
 
@@ -45,6 +46,7 @@ export function Slider({
 
   const emit = useCallback(
     (next: number) => {
+      tactileDetent();
       onChange(next);
     },
     [onChange],

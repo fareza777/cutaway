@@ -1,13 +1,14 @@
 /**
  * The quiz.
  *
- * Two question shapes, deliberately: multiple choice tests recall, but "tap the
- * part that does X" tests whether the user can actually find it on the object —
- * which is the thing a 3D app can ask and a flashcard cannot.
+ * Two question shapes, deliberately: multiple choice tests recall, while
+ * "tap the part that does X" tests spatial mastery on the 3D object.
+ * Includes a 3D Hint (first free, extra via optional Rewarded Ad), tactile
+ * non-musical feedback, missed-part review deep-link, and score sharing.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Dimensions, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -16,15 +17,19 @@ import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { getDoc, getModelAsset } from '@/content/registry';
 import type { CutawayViewer } from '@/engine/CutawayViewer';
 import type { Question } from '@/content/types';
+import { useMonetization } from '@/state/monetization';
 import { useProgress } from '@/state/progress';
+import { tactileError, tactileSuccess } from '@/ui/feedback';
 import { GhostButton, Label, PrimaryButton, Text, Touchable } from '@/ui/primitives';
 import { Viewport } from '@/ui/Viewport';
 import { IconButton } from '@/ui/explorer/TopBar';
-import { useColors, useReadableAccent, useLocale, useT } from '@/state/settings';
+import { useColors, useLocale, useReadableAccent, useT } from '@/state/settings';
 import { alpha, radius, space } from '@/ui/theme';
-import { showInterstitialIfAllowed } from '@/monetization/ads';
+import { showInterstitialIfAllowed, showRewardedHintAd } from '@/monetization/ads';
 
 type Feedback = { correct: boolean; message: string } | null;
+
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.cutaway.explorer';
 
 export default function Quiz() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +37,7 @@ export default function Quiz() {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const recordQuiz = useProgress((state) => state.recordQuiz);
+  const removeAds = useMonetization((state) => state.removeAds);
   const locale = useLocale();
   const t = useT();
 
@@ -43,7 +49,12 @@ export default function Quiz() {
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [finished, setFinished] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [freeHintsLeft, setFreeHintsLeft] = useState(1);
+  const [hintLayer, setHintLayer] = useState<number | null>(null);
+  const [hintBusy, setHintBusy] = useState(false);
+  const [missedParts, setMissedParts] = useState<string[]>([]);
   const interstitialShownForResult = useRef(false);
 
   const questions = doc?.quiz ?? [];
@@ -60,22 +71,30 @@ export default function Quiz() {
         .then(() => {
           viewer.setQuizMode(true);
           viewer.setAutoRotate(false);
+          const height = Dimensions.get('window').height;
+          viewer.setObscuredBottom((250 + insets.bottom) / Math.max(height, 1));
+          setLoading(false);
         })
-        .catch((cause: unknown) => setLoadError(cause instanceof Error ? cause.message : 'Could not load this model.'));
+        .catch((cause: unknown) => {
+          setLoading(false);
+          setLoadError(cause instanceof Error ? cause.message : 'Could not load this model.');
+        });
     },
-    [doc, modelAsset],
+    [doc, insets.bottom, modelAsset],
   );
 
-  // Only an "identify" question wants dots on screen; a multiple-choice one
-  // would be giving the answer away.
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer) return;
     viewer.setHotspotsVisible(question?.type === 'identify');
+    viewer.setLayerFocus(null);
+    setHintLayer(null);
   }, [question]);
 
   const advance = useCallback(() => {
     setFeedback(null);
+    setHintLayer(null);
+    viewerRef.current?.setLayerFocus(null);
     if (index + 1 >= questions.length) {
       setFinished(true);
       return;
@@ -83,11 +102,41 @@ export default function Quiz() {
     setIndex((current) => current + 1);
   }, [index, questions.length]);
 
+  const useHint = useCallback(async () => {
+    if (!doc || !question || question.type !== 'identify' || hintLayer !== null || hintBusy || feedback) return;
+    const targetPart = doc.parts.find((p) => p.id === question.partId);
+    if (!targetPart) return;
+
+    if (freeHintsLeft > 0 || removeAds) {
+      if (freeHintsLeft > 0) setFreeHintsLeft((count) => Math.max(0, count - 1));
+      setHintLayer(targetPart.layer);
+      viewerRef.current?.setLayerFocus(targetPart.layer);
+      return;
+    }
+
+    setHintBusy(true);
+    try {
+      const granted = await showRewardedHintAd();
+      if (granted) {
+        setHintLayer(targetPart.layer);
+        viewerRef.current?.setLayerFocus(targetPart.layer);
+      }
+    } finally {
+      setHintBusy(false);
+    }
+  }, [doc, feedback, freeHintsLeft, hintBusy, hintLayer, question, removeAds]);
+
   const answerIdentify = useCallback(
     (partId: string | null) => {
       if (!doc || feedback || !question || question.type !== 'identify') return;
       const correct = partId === question.partId;
-      if (correct) setScore((current) => current + 1);
+      if (correct) {
+        setScore((current) => current + 1);
+        tactileSuccess();
+      } else {
+        tactileError();
+        setMissedParts((prev) => (prev.includes(question.partId) ? prev : [...prev, question.partId]));
+      }
       if (partId) viewerRef.current?.flash(partId, correct);
       if (!correct) viewerRef.current?.flash(question.partId, true);
 
@@ -97,15 +146,23 @@ export default function Quiz() {
         message: correct ? t('quiz.correct') : `${t('quiz.notQuite')} ${name}.`,
       });
     },
-    [doc, feedback, question],
+    [doc, feedback, question, t],
   );
 
-  const events = useMemo(() => ({ onAnswer: answerIdentify }), [answerIdentify]);
+  const events = useMemo(
+    () => ({ onLoading: setLoading, onAnswer: answerIdentify }),
+    [answerIdentify],
+  );
 
   const answerChoice = (choice: number) => {
     if (!question || question.type !== 'choice' || feedback) return;
     const correct = choice === question.answer;
-    if (correct) setScore((current) => current + 1);
+    if (correct) {
+      setScore((current) => current + 1);
+      tactileSuccess();
+    } else {
+      tactileError();
+    }
     setFeedback({ correct, message: question.explain ?? (correct ? t('quiz.correct') : t('quiz.notQuite')) });
   };
 
@@ -127,9 +184,29 @@ export default function Quiz() {
     setScore(0);
     setFeedback(null);
     setFinished(false);
+    setFreeHintsLeft(1);
+    setHintLayer(null);
+    setMissedParts([]);
     interstitialShownForResult.current = false;
+    viewerRef.current?.setLayerFocus(null);
     viewerRef.current?.setQuizMode(true);
   };
+
+  const handleShareScore = useCallback(async () => {
+    if (!doc) return;
+    try {
+      await Share.share({
+        message: t('quiz.shareMessage', {
+          score,
+          total: questions.length,
+          title: doc.title,
+          link: PLAY_STORE_URL,
+        }),
+      });
+    } catch {
+      // Cancelled
+    }
+  }, [doc, questions.length, score, t]);
 
   if (!doc || !questions.length || loadError) {
     return (
@@ -145,6 +222,15 @@ export default function Quiz() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
       <Viewport events={events} onReady={onReady} interactive={!finished} active={!finished} />
+
+      {loading ? (
+        <View style={styles.loadingOverlay} pointerEvents="none">
+          <ActivityIndicator color={accent} />
+          <Text variant="caption" color={colors.textFaint} style={{ marginTop: space.md }}>
+            {t('explorer.loading', { name: doc.title.toLowerCase() })}
+          </Text>
+        </View>
+      ) : null}
 
       <View style={[styles.header, { paddingTop: insets.top + space.sm }]} pointerEvents="box-none">
         <IconButton icon="close" onPress={() => router.back()} accent={accent} label={t('quiz.leave')} />
@@ -169,16 +255,49 @@ export default function Quiz() {
           accent={accent}
           score={score}
           total={questions.length}
+          missedParts={missedParts}
           onRetry={restart}
+          onReviewMissed={() => {
+            const first = missedParts[0];
+            if (first) router.replace(`/object/${doc.id}?part=${first}`);
+            else router.back();
+          }}
+          onShare={() => void handleShareScore()}
           onDone={() => router.back()}
           bottom={insets.bottom}
           t={t}
         />
       ) : (
         <View style={[styles.panel, { paddingBottom: insets.bottom + space.lg, backgroundColor: colors.scrim, borderColor: colors.hairline }]}>
-          <Label color={accentText}>
-            {t('quiz.question', { index: index + 1, total: questions.length })}
-          </Label>
+          <View style={styles.questionTop}>
+            <Label color={accentText}>
+              {t('quiz.question', { index: index + 1, total: questions.length })}
+            </Label>
+            {question?.type === 'identify' && !feedback ? (
+              <Touchable
+                onPress={() => void useHint()}
+                disabled={hintLayer !== null || hintBusy}
+                accessibilityRole="button"
+                style={[
+                  styles.hintChip,
+                  {
+                    backgroundColor: hintLayer !== null ? alpha(accent, 0.16) : colors.surfaceHigh,
+                    borderColor: hintLayer !== null ? alpha(accent, 0.5) : colors.hairline,
+                  },
+                ]}
+              >
+                <Ionicons name="bulb-outline" size={14} color={accentText} />
+                <Text variant="caption" color={accentText}>
+                  {hintLayer !== null
+                    ? t('quiz.hintUsed', { n: hintLayer })
+                    : freeHintsLeft > 0 || removeAds
+                      ? t('quiz.hint')
+                      : t('quiz.hintWatchAd')}
+                </Text>
+              </Touchable>
+            ) : null}
+          </View>
+
           <Text variant="title" style={{ marginTop: space.sm }}>
             {question?.prompt}
           </Text>
@@ -187,8 +306,7 @@ export default function Quiz() {
             <View style={{ gap: space.sm, marginTop: space.lg }}>
               {question.choices.map((choice, position) => {
                 const isAnswer = position === question.answer;
-                const chosenWrong = feedback && !feedback.correct && !isAnswer;
-                const highlight = feedback ? (isAnswer ? colors.correct : chosenWrong ? colors.hairline : colors.hairline) : colors.hairline;
+                const highlight = feedback ? (isAnswer ? colors.correct : colors.hairline) : colors.hairline;
                 return (
                   <Touchable
                     key={choice}
@@ -257,7 +375,10 @@ function Results({
   accent,
   score,
   total,
+  missedParts,
   onRetry,
+  onReviewMissed,
+  onShare,
   onDone,
   bottom,
   t,
@@ -265,7 +386,10 @@ function Results({
   accent: string;
   score: number;
   total: number;
+  missedParts: string[];
   onRetry: () => void;
+  onReviewMissed: () => void;
+  onShare: () => void;
   onDone: () => void;
   bottom: number;
   t: ReturnType<typeof useT>;
@@ -281,7 +405,7 @@ function Results({
       <ScrollView contentContainerStyle={styles.resultsBody} showsVerticalScrollIndicator={false}>
         <Ionicons
           name={perfect ? 'trophy' : 'ribbon-outline'}
-          size={40}
+          size={44}
           color={perfect ? colors.correct : accentText}
         />
         <Text variant="display" style={{ marginTop: space.lg }}>
@@ -290,10 +414,27 @@ function Results({
         <Text variant="body" color={colors.textMuted} style={{ textAlign: 'center', marginTop: space.sm }}>
           {perfect ? t('quiz.perfect') : score >= total / 2 ? t('quiz.good') : t('quiz.poor')}
         </Text>
+
+        {missedParts.length > 0 ? (
+          <GhostButton
+            label={`${t('quiz.reviewMistakes')} (${missedParts.length})`}
+            accent={accent}
+            onPress={onReviewMissed}
+            style={{ marginTop: space.xl, alignSelf: 'stretch' }}
+          />
+        ) : null}
+
         <View style={styles.resultsActions}>
           <GhostButton label={t('quiz.tryAgain')} onPress={onRetry} style={{ flex: 1 }} />
           <PrimaryButton label={t('quiz.done')} accent={accent} onPress={onDone} style={{ flex: 1 }} />
         </View>
+
+        <Touchable onPress={onShare} accessibilityRole="button" style={styles.shareLink}>
+          <Ionicons name="share-social-outline" size={16} color={accentText} />
+          <Text variant="caption" color={accentText}>
+            {t('quiz.shareScore')}
+          </Text>
+        </Touchable>
       </ScrollView>
     </Animated.View>
   );
@@ -302,6 +443,12 @@ function Results({
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 220,
+  },
   header: {
     position: 'absolute',
     top: 0,
@@ -324,6 +471,21 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.xl,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  questionTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  hintChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: space.md,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   choice: {
     padding: space.lg,
     borderRadius: radius.md,
@@ -343,5 +505,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   resultsBody: { alignItems: 'center', padding: space.xxl, flexGrow: 1, justifyContent: 'center' },
-  resultsActions: { flexDirection: 'row', gap: space.md, marginTop: space.xxl, alignSelf: 'stretch' },
+  resultsActions: { flexDirection: 'row', gap: space.md, marginTop: space.lg, alignSelf: 'stretch' },
+  shareLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: space.xl,
+    padding: space.sm,
+  },
 });

@@ -15,6 +15,7 @@ const MIN_PHI = 0.18;
 const MAX_PHI = Math.PI - 0.18;
 
 export type OrbitLimits = { min: number; max: number };
+export type CameraPreset = 'iso' | 'front' | 'side' | 'top';
 
 export class OrbitCamera {
   readonly camera: THREE.PerspectiveCamera;
@@ -122,6 +123,31 @@ export class OrbitCamera {
 
   setAutoRotate(enabled: boolean) {
     this.autoRotate = enabled;
+    this.idleFor = 0;
+  }
+
+  setPreset(preset: CameraPreset) {
+    if (preset === 'iso') {
+      this.goalTheta = this.home.theta;
+      this.goalPhi = this.home.phi;
+      this.goalRadius = this.home.radius;
+    } else if (preset === 'front') {
+      this.goalTheta = 0;
+      this.goalPhi = Math.PI / 2;
+    } else if (preset === 'side') {
+      this.goalTheta = Math.PI / 2;
+      this.goalPhi = Math.PI / 2;
+    } else if (preset === 'top') {
+      this.goalTheta = 0;
+      this.goalPhi = MIN_PHI + 0.04;
+    }
+    this.idleFor = 0;
+  }
+
+  focusOn(point: THREE.Vector3, zoomRatio = 0.72) {
+    this.goalTarget.copy(point);
+    const desired = THREE.MathUtils.clamp(this.home.radius * zoomRatio, this.limits.min, this.limits.max);
+    this.goalRadius = Math.min(this.goalRadius, desired);
     this.idleFor = 0;
   }
 

@@ -6,3 +6,4 @@ export async function getLibraryBanner() { return null; }
 export async function showAdPrivacyOptions() {}
 export async function showInterstitialIfAllowed() {}
 export async function showViewerExitInterstitial(_viewerStartedAt: number) {}
+export async function showRewardedHintAd() { return true; }

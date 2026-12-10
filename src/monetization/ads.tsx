@@ -27,7 +27,7 @@ async function getAdsApi() {
 
 function extraConfig() {
   return (Constants.expoConfig?.extra as
-    | { admob?: { interstitialUnitId?: string; bannerUnitId?: string } }
+    | { admob?: { interstitialUnitId?: string; bannerUnitId?: string; rewardedUnitId?: string } }
     | undefined)?.admob;
 }
 
@@ -154,4 +154,50 @@ export async function showViewerExitInterstitial(viewerStartedAt: number) {
     return false;
   }
   return showInterstitialIfAllowed();
+}
+
+/**
+ * Optional rewarded ad for unlocking extra 3D hints in Quiz.
+ * Always grants immediately for Remove-Ads users; never blocks gameplay if an
+ * ad unit is unavailable or offline.
+ */
+export async function showRewardedHintAd(): Promise<boolean> {
+  const state = useMonetization.getState();
+  if (state.removeAds) return true;
+
+  const api = await getAdsApi();
+  if (!api) return true;
+  if (!(await initializeAds()) || useMonetization.getState().removeAds) return true;
+
+  const rewardedUnit = __DEV__ ? api.TestIds.REWARDED : extraConfig()?.rewardedUnitId;
+  if (!rewardedUnit) return true;
+
+  const rewarded = api.RewardedAd.createForAdRequest(rewardedUnit, {
+    requestNonPersonalizedAdsOnly: true,
+  });
+
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    let earned = false;
+    const cleanup: Array<() => void> = [];
+    const timeout = setTimeout(() => finish(false), 12_000);
+
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      cleanup.forEach((unsubscribe) => unsubscribe());
+      resolve(ok);
+    };
+
+    cleanup.push(rewarded.addAdEventListener(api.RewardedAdEventType.EARNED_REWARD, () => {
+      earned = true;
+    }));
+    cleanup.push(rewarded.addAdEventListener(api.AdEventType.CLOSED, () => finish(earned)));
+    cleanup.push(rewarded.addAdEventListener(api.AdEventType.ERROR, () => finish(false)));
+    cleanup.push(rewarded.addAdEventListener(api.RewardedAdEventType.LOADED, () => {
+      void rewarded.show().catch(() => finish(false));
+    }));
+    rewarded.load();
+  });
 }

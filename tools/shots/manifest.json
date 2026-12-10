@@ -231,11 +231,11 @@
     "opacity": {},
     "icon": {
       "rotation": [
-        0.04,
-        -0.34,
-        0
+        0.16,
+        -0.52,
+        0.02
       ],
-      "roll": -0.56,
+      "roll": -0.58,
       "coverage": 0.8
     }
   },
@@ -463,6 +463,23 @@
       "theta": -0.7,
       "phi": 1.0,
       "coverage": 0.8
+    }
+  },
+  "steam_locomotive": {
+    "restRotation": [
+      0.10,
+      -0.52,
+      0.02
+    ],
+    "opacity": {},
+    "icon": {
+      "rotation": [
+        0.10,
+        -0.38,
+        0.02
+      ],
+      "roll": -0.92,
+      "coverage": 0.84
     }
   }
 }
