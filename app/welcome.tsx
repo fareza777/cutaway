@@ -116,7 +116,7 @@ export default function Welcome() {
             <Text variant="display" style={{ marginTop: space.sm }}>
               {t(COPY[index].title)}
             </Text>
-            <Text variant="body" color={colors.textMuted} style={{ marginTop: space.md }}>
+            <Text variant="body" color={colors.textMuted} style={{ marginTop: space.md, textAlign: 'justify', lineHeight: 24 }}>
               {t(COPY[index].body)}
             </Text>
           </View>

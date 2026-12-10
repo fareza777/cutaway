@@ -486,23 +486,23 @@
     "width": 256,
     "height": 256,
     "bounds": {
-      "minX": 45,
+      "minX": 46,
       "minY": 26,
-      "maxX": 211,
-      "maxY": 230,
-      "width": 167,
-      "height": 205
+      "maxX": 210,
+      "maxY": 229,
+      "width": 165,
+      "height": 204
     },
-    "distance": 4.6,
+    "distance": 4.5411,
     "view": {
       "rotation": [
-        0.04,
-        -0.34,
-        0
+        0.16,
+        -0.52,
+        0.02
       ],
       "theta": -0.6,
       "phi": 1.32,
-      "roll": -0.56
+      "roll": -0.58
     }
   },
   "tooth": {
@@ -917,6 +917,29 @@
       "theta": -0.7,
       "phi": 1,
       "roll": 0
+    }
+  },
+  "steam-locomotive": {
+    "width": 256,
+    "height": 256,
+    "bounds": {
+      "minX": 26,
+      "minY": 21,
+      "maxX": 229,
+      "maxY": 235,
+      "width": 204,
+      "height": 215
+    },
+    "distance": 3.7992,
+    "view": {
+      "rotation": [
+        0.1,
+        -0.38,
+        0.02
+      ],
+      "theta": -0.6,
+      "phi": 1.32,
+      "roll": -0.92
     }
   }
 }

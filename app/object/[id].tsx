@@ -8,26 +8,29 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Dimensions, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { getDoc, getModelAsset } from '@/content/registry';
 import type { CutawayViewer } from '@/engine/CutawayViewer';
+import type { CameraPreset } from '@/engine/OrbitCamera';
 import { useProgress } from '@/state/progress';
 import { Text, Touchable } from '@/ui/primitives';
 import { Viewport } from '@/ui/Viewport';
 import { TopBar } from '@/ui/explorer/TopBar';
 import { ToolDock, type ToolId, type ToolValues } from '@/ui/explorer/ToolDock';
 import { PartSheet, SHEET_COMPACT, SHEET_EXPANDED } from '@/ui/explorer/PartSheet';
-import { PartsPanel, StoryPanel } from '@/ui/explorer/Panels';
-import { Dimensions } from 'react-native';
+import { PartsPanel, STORY_SHEET_HEIGHT, StoryPanel } from '@/ui/explorer/Panels';
 import { useColors, useLocale, useReadableAccent, useSettings, useT, useThemeMode } from '@/state/settings';
 import { alpha, radius, space } from '@/ui/theme';
 import { showViewerExitInterstitial } from '@/monetization/ads';
 
 type Panel = 'none' | 'parts' | 'story';
+
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.cutaway.explorer';
+const TOOL_SLIDER_HEIGHT = 108;
 
 export default function Explorer() {
   const { id, part: initialPart } = useLocalSearchParams<{ id: string; part?: string }>();
@@ -53,19 +56,24 @@ export default function Explorer() {
   const [values, setValues] = useState<ToolValues>({ explode: 0, peel: 0, cut: 0 });
   const [xray, setXray] = useState(false);
   const [running, setRunning] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const [isolated, setIsolated] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [pinsVisible, setPinsVisible] = useState(true);
   const [panel, setPanel] = useState<Panel>('none');
   const [step, setStep] = useState(0);
   const [maxLayer, setMaxLayer] = useState(0);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [layerFocus, setLayerFocus] = useState<number | null>(null);
-  const [cutAxis, setCutAxis] = useState<'x' | 'y' | 'z'>('x');
+  const [cutAxis, setCutAxis] = useState<'x' | 'y' | 'z'>(doc?.cutAxis ?? 'x');
+  const [animatable, setAnimatable] = useState(false);
 
   useEffect(() => {
     viewerStartedAt.current = null;
     exitAdRequested.current = false;
-  }, [id]);
+    setCutAxis(doc?.cutAxis ?? 'x');
+    setStep(0);
+  }, [id, doc?.cutAxis]);
 
   const handleViewerBack = useCallback(async () => {
     if (exitAdRequested.current) return;
@@ -78,15 +86,11 @@ export default function Explorer() {
     setCutAxis(axis);
     viewerRef.current?.setCutAxis(axis);
   }, []);
-  const [animatable, setAnimatable] = useState(false);
 
   useEffect(() => {
     if (id) markVisited(id);
   }, [id, markVisited]);
 
-  // Android's back button dismisses what is on top before it leaves the screen.
-  // Without this it closed the whole explorer from under an open panel, which
-  // is not what any Android user expects of a sheet.
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (panel !== 'none') {
@@ -114,15 +118,18 @@ export default function Explorer() {
         setError('This object is not in the library.');
         return;
       }
-      // A bare .then() would let a rejection vanish into an unhandled promise,
-      // which is exactly how a failed load showed up as a spinner that never
-      // stopped. Anything that goes wrong has to reach the screen.
       viewer
         .setObject(doc, modelAsset)
         .then(() => {
           viewerStartedAt.current = Date.now();
           setMaxLayer(viewer.maxLayer);
           setAnimatable(viewer.animatable);
+          setCutAxis(doc.cutAxis);
+          // Support deep-links from Saved Parts & Quiz Review Mistakes
+          if (initialPart && doc.parts.some((p) => p.id === initialPart && !p.hidden)) {
+            viewer.select(initialPart);
+            setSelected(initialPart);
+          }
         })
         .catch((cause: unknown) => {
           setLoading(false);
@@ -144,8 +151,6 @@ export default function Explorer() {
     [],
   );
 
-  // Ordered outermost-first, which is the order the parts panel shows and the
-  // order somebody stepping through them would expect.
   const walkable = useMemo(
     () => (doc?.parts.filter((part) => !part.hidden) ?? []).slice().sort((a, b) => a.layer - b.layer),
     [doc],
@@ -167,8 +172,6 @@ export default function Explorer() {
 
   const changeTool = useCallback(
     (next: ToolId | null) => {
-      // Leaving a tool puts its effect away too, so the model always matches
-      // what the toolbar claims is on.
       if (tool && tool !== next) {
         setValues((current) => ({ ...current, [tool]: 0 }));
         applyTool(viewerRef.current, tool, 0);
@@ -183,10 +186,6 @@ export default function Explorer() {
     applyTool(viewerRef.current, which, value);
   }, []);
 
-  // Each toggle reads the current value and drives the viewer once. Doing the
-  // viewer call inside a state updater would run it twice whenever React
-  // re-invokes the updater, which is exactly the kind of double-fire that
-  // leaves the toolbar and the model disagreeing.
   const toggleXray = useCallback(() => {
     viewerRef.current?.setXray(!xray);
     setXray(!xray);
@@ -196,6 +195,11 @@ export default function Explorer() {
     viewerRef.current?.setRunning(!running);
     setRunning(!running);
   }, [running]);
+
+  const changeSpeed = useCallback((nextSpeed: number) => {
+    setSpeed(nextSpeed);
+    viewerRef.current?.setSpeed(nextSpeed);
+  }, []);
 
   const toggleIsolate = useCallback(() => {
     viewerRef.current?.setIsolate(!isolated);
@@ -207,12 +211,44 @@ export default function Explorer() {
     setAutoRotate(!autoRotate);
   }, [autoRotate]);
 
-  // The viewer lifts the model out from behind whatever the sheet covers.
+  const togglePins = useCallback(() => {
+    const next = !pinsVisible;
+    setPinsVisible(next);
+    viewerRef.current?.setPinsEnabled(next);
+  }, [pinsVisible]);
+
+  const handleCameraPreset = useCallback((preset: CameraPreset) => {
+    viewerRef.current?.setCameraPreset(preset);
+  }, []);
+
+  const handleShareObject = useCallback(async () => {
+    if (!doc) return;
+    try {
+      await Share.share({
+        message: t('explorer.shareMessage', {
+          title: doc.title,
+          count: walkable.length,
+          link: PLAY_STORE_URL,
+        }),
+      });
+    } catch {
+      // User cancelled share sheet
+    }
+  }, [doc, t, walkable.length]);
+
+  // Lift the 3D model cleanly above PartSheet, StoryPanel, or an active tool slider.
   useEffect(() => {
     const height = Dimensions.get('window').height;
-    const covered = selectedPart ? (sheetExpanded ? SHEET_EXPANDED : SHEET_COMPACT) + insets.bottom : 0;
+    let covered = 0;
+    if (panel === 'story') {
+      covered = STORY_SHEET_HEIGHT + insets.bottom;
+    } else if (selectedPart && panel === 'none') {
+      covered = (sheetExpanded ? SHEET_EXPANDED : SHEET_COMPACT) + insets.bottom;
+    } else if (tool && panel === 'none') {
+      covered = TOOL_SLIDER_HEIGHT + insets.bottom;
+    }
     viewerRef.current?.setObscuredBottom(covered / Math.max(height, 1));
-  }, [insets.bottom, selectedPart, sheetExpanded]);
+  }, [insets.bottom, panel, selectedPart, sheetExpanded, tool]);
 
   const focusLayer = useCallback((layer: number | null) => {
     setLayerFocus(layer);
@@ -221,16 +257,19 @@ export default function Explorer() {
 
   const resetAll = useCallback(() => {
     viewerRef.current?.reset();
+    viewerRef.current?.setSpeed(1);
     setValues({ explode: 0, peel: 0, cut: 0 });
     setTool(null);
     setXray(false);
     setRunning(false);
+    setSpeed(1);
     setIsolated(false);
     setSelected(null);
     setPanel('none');
     setSheetExpanded(false);
     setLayerFocus(null);
-  }, []);
+    if (doc) setCutAxis(doc.cutAxis);
+  }, [doc]);
 
   const selectPart = useCallback((partId: string) => {
     viewerRef.current?.select(partId);
@@ -239,11 +278,14 @@ export default function Explorer() {
 
   const openPanel = useCallback(
     (next: Panel) => {
-      // Computed from the current value rather than inside the state updater:
-      // an updater may run twice, and driving the viewer from one would fire
-      // the side effect twice too.
       const target = panel === next ? 'none' : next;
-      viewerRef.current?.setFocus(target === 'story' ? (doc?.steps[step]?.focus ?? null) : null);
+      if (target === 'story') {
+        setSelected(null);
+        viewerRef.current?.select(null);
+        viewerRef.current?.setFocus(doc?.steps[step]?.focus ?? null);
+      } else {
+        viewerRef.current?.setFocus(null);
+      }
       setPanel(target);
     },
     [doc, panel, step],
@@ -278,7 +320,8 @@ export default function Explorer() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <Viewport events={events} onReady={onReady} interactive={!panelOpen} active={!panelOpen} />
+      {/* Keep the 3D scene live & rotatable while StoryPanel is open! */}
+      <Viewport events={events} onReady={onReady} interactive={panel !== 'parts'} active={panel !== 'parts'} />
 
       {loading ? (
         <View style={styles.loading} pointerEvents="none">
@@ -304,10 +347,14 @@ export default function Explorer() {
         accent={accent}
         top={insets.top}
         autoRotate={autoRotate}
+        pinsVisible={pinsVisible}
         onBack={() => void handleViewerBack()}
         onReset={resetAll}
         onToggleAutoRotate={toggleAutoRotate}
+        onTogglePins={togglePins}
         onToggleTheme={toggleMode}
+        onCameraPreset={handleCameraPreset}
+        onShare={() => void handleShareObject()}
         themeMode={mode}
       />
 
@@ -321,6 +368,8 @@ export default function Explorer() {
             xray={xray}
             running={running}
             animatable={animatable}
+            speed={speed}
+            onSpeedChange={changeSpeed}
             onSelectTool={changeTool}
             onChange={onToolChange}
             onToggleXray={toggleXray}
@@ -383,8 +432,7 @@ export default function Explorer() {
           doc={doc}
           accent={accent}
           step={step}
-          top={insets.top}
-          bottom={insets.bottom + space.lg}
+          bottom={insets.bottom + space.md}
           onStep={goToStep}
           onClose={() => {
             setPanel('none');
@@ -451,14 +499,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
   loading: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: space.xxl },
-  dock: { position: 'absolute', left: 0, right: 0, gap: space.md },
+  dock: { position: 'absolute', left: 0, right: 0, gap: space.sm },
   nav: { gap: space.sm, paddingHorizontal: space.lg },
   navItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
     paddingHorizontal: space.lg,
-    paddingVertical: 11,
+    paddingVertical: 10,
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
   },

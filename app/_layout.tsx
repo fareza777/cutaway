@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,6 +9,7 @@ import { useColors, useSettings, useThemeMode } from '@/state/settings';
 import { initializeAds } from '@/monetization/ads';
 import { disposeBilling, initializeBilling } from '@/monetization/billing';
 import { useMonetization } from '@/state/monetization';
+import { SplashSequence } from '@/ui/SplashSequence';
 
 // Hold the native splash until the stored settings are back. Without this the
 // app paints its first frame against whatever the window background happens to
@@ -23,6 +24,7 @@ export default function RootLayout() {
   const monetizationHydrated = useMonetization((state) => state.hydrated);
   const router = useRouter();
   const segments = useSegments();
+  const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -59,6 +61,7 @@ export default function RootLayout() {
             animation: 'fade_from_bottom',
           }}
         />
+        {hydrated && !splashDone ? <SplashSequence onDone={() => setSplashDone(true)} /> : null}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

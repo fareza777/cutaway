@@ -69,6 +69,7 @@ import mriScanner from './models/mri_scanner.mjs';
 import serverRack from './models/server_rack.mjs';
 import observatoryTelescope from './models/observatory_telescope.mjs';
 import francisTurbine from './models/francis_turbine.mjs';
+import steamLocomotive from './models/steam_locomotive.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'assets/models');
@@ -114,6 +115,7 @@ const RECIPES = {
   server_rack: serverRack,
   observatory_telescope: observatoryTelescope,
   francis_turbine: francisTurbine,
+  steam_locomotive: steamLocomotive,
 };
 
 const ONLY = new Set(process.argv.slice(2).filter((a) => !a.startsWith('-')));

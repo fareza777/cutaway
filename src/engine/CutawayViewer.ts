@@ -17,10 +17,10 @@ import type { ObjectDoc } from '@/content/types';
 import { Assembly, FIT_SIZE } from './Assembly';
 import { AssetManager } from './AssetManager';
 import { Hotspots } from './Hotspots';
-import { OrbitCamera } from './OrbitCamera';
-import { RenderScale } from './RenderScale';
+import { OrbitCamera, type CameraPreset } from './OrbitCamera';
+import { RenderScale, type QualityPreset } from './RenderScale';
 import { createRenderer, present, type GLContext } from './renderer';
-import { contactShadowTexture, studioEnvironment } from './textures';
+import { contactShadowTexture, studioEnvironment, turntableRingTexture } from './textures';
 import { partOpacity, type VisibilityState } from './visibility';
 import { FrameLoop } from './FrameLoop';
 
@@ -104,6 +104,8 @@ export class CutawayViewer {
    */
   private environments = new Map<SceneMode, THREE.Texture>();
   private shadow: THREE.Mesh;
+  private turntable: THREE.Mesh;
+  private cutFrame: THREE.LineLoop;
   private clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), FIT_SIZE);
   private clipPlanes = [this.clipPlane];
   private cutAxis = new THREE.Vector3(1, 0, 0);
@@ -133,7 +135,9 @@ export class CutawayViewer {
   private accent = '#ffffff';
   private selected: string | null = null;
   private quizMode = false;
+  private pinsEnabled = true;
   private cycle = 0;
+  private speed = 1;
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
 
@@ -164,6 +168,8 @@ export class CutawayViewer {
     this.renderScale.resize(this.width, this.height);
     this.buildStage();
     this.shadow = this.buildShadow();
+    this.turntable = this.buildTurntable();
+    this.cutFrame = this.buildCutFrame();
     this.scene.add(this.hotspots.group);
     this.hotspots.setPixelSize(DOT_POINTS * this.density, this.height, FOV);
 
@@ -234,6 +240,16 @@ export class CutawayViewer {
       .lerp(new THREE.Color(0xffffff), 0.55);
 
     if (this.shadow) (this.shadow.material as THREE.MeshBasicMaterial).opacity = stage.shadow;
+    if (this.turntable) {
+      const mat = this.turntable.material as THREE.MeshBasicMaterial;
+      mat.map?.dispose();
+      mat.map = turntableRingTexture(this.mode);
+      mat.opacity = this.mode === 'dark' ? 0.28 : 0.22;
+      mat.needsUpdate = true;
+    }
+    if (this.cutFrame) {
+      (this.cutFrame.material as THREE.LineBasicMaterial).color.set(this.accent);
+    }
   }
 
   /** Switches the stage between the light and dark themes. */
@@ -261,9 +277,13 @@ export class CutawayViewer {
     const halfHorizontal = Math.atan(Math.tan(halfVertical) * (this.width / this.height));
 
     // The user orbits, so the horizontal extent is whichever ground-plane axis
-    // is wider — that is what will swing into view.
+    // is wider — that is what will swing into view. Extra vertical headroom
+    // keeps tall subjects (like a smartphone or watch) clear of TopBar & Dock.
     const across = Math.max(this.fitExtent.x, this.fitExtent.z);
-    const fit = Math.max(across / Math.tan(halfHorizontal), this.fitExtent.y / Math.tan(halfVertical)) * 1.08;
+    const fit = Math.max(
+      (across / Math.tan(halfHorizontal)) * 1.12,
+      (this.fitExtent.y / Math.tan(halfVertical)) * 1.28,
+    );
 
     // Close enough to inspect one part, far enough to hold a fully exploded
     // object — which spreads to roughly twice the assembled size.
@@ -307,6 +327,61 @@ export class CutawayViewer {
     return shadow;
   }
 
+  private buildTurntable() {
+    const disc = new THREE.Mesh(
+      new THREE.PlaneGeometry(FIT_SIZE * 1.45, FIT_SIZE * 1.45),
+      new THREE.MeshBasicMaterial({
+        map: turntableRingTexture(this.mode),
+        transparent: true,
+        depthWrite: false,
+        opacity: this.mode === 'dark' ? 0.28 : 0.22,
+        toneMapped: false,
+      }),
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.y = -FIT_SIZE * 0.63;
+    disc.renderOrder = -2;
+    this.scene.add(disc);
+    return disc;
+  }
+
+  private buildCutFrame() {
+    const half = FIT_SIZE * 0.62;
+    const points = [
+      new THREE.Vector3(-half, -half, 0),
+      new THREE.Vector3(half, -half, 0),
+      new THREE.Vector3(half, half, 0),
+      new THREE.Vector3(-half, half, 0),
+    ];
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const material = new THREE.LineBasicMaterial({
+      color: new THREE.Color(this.accent),
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const loop = new THREE.LineLoop(geometry, material);
+    loop.visible = false;
+    loop.renderOrder = 15;
+    this.scene.add(loop);
+    return loop;
+  }
+
+  private updateCutFrame() {
+    if (!this.cutFrame) return;
+    if (this.tools.cut <= 0.001) {
+      this.cutFrame.visible = false;
+      return;
+    }
+    this.cutFrame.visible = true;
+    const normal = this.clipPlane.normal;
+    this.cutFrame.position.copy(normal).multiplyScalar(-this.clipPlane.constant);
+    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+    this.cutFrame.quaternion.copy(quat);
+    (this.cutFrame.material as THREE.LineBasicMaterial).color.set(this.accent);
+  }
+
   // ------------------------------------------------------------------ load
 
   async setObject(doc: ObjectDoc, moduleId: number) {
@@ -330,6 +405,7 @@ export class CutawayViewer {
 
       const bounds = new THREE.Box3().setFromObject(assembly.root);
       this.shadow.position.y = bounds.min.y - 0.06;
+      this.turntable.position.y = bounds.min.y - 0.075;
       bounds.getSize(this.fitExtent).multiplyScalar(0.5);
       this.frameObject();
 
@@ -379,7 +455,12 @@ export class CutawayViewer {
    */
   private applyEnvironment(accent: string) {
     this.accent = accent;
-    (this.scene.getObjectByName('rim') as THREE.DirectionalLight | undefined)?.color.set(accent);
+    (this.scene.getObjectByName('rim') as THREE.DirectionalLight | undefined)?.color
+      .set(accent)
+      .lerp(new THREE.Color(0xffffff), 0.55);
+    if (this.cutFrame) {
+      (this.cutFrame.material as THREE.LineBasicMaterial).color.set(accent);
+    }
 
     const cached = this.environments.get(this.mode);
     if (cached) {
@@ -464,6 +545,26 @@ export class CutawayViewer {
       return;
     }
     this.select(hit === this.selected ? null : hit);
+  }
+
+  /** Double-tap a part to focus & zoom in; double-tap empty space to reset camera. */
+  doubleTap(x: number, y: number) {
+    if (!this.assembly || this.quizMode) return;
+    this.orbit.interact();
+    this.pointer.set((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1);
+    this.raycaster.setFromCamera(this.pointer, this.orbit.camera);
+    const part = this.assembly.raycast(this.raycaster);
+    let hit = part && !part.def.hidden ? part.def.id : null;
+    if (!hit) hit = this.hotspots.pick(x, y, this.orbit.camera, this.width, this.height);
+    if (hit) {
+      this.select(hit);
+      const targetPart = this.assembly.byId.get(hit);
+      if (targetPart) this.orbit.focusOn(targetPart.world.clone(), 0.72);
+      this.markDirty(0.6);
+    } else {
+      this.orbit.reset();
+      this.markDirty(0.6);
+    }
   }
 
   select(partId: string | null) {
@@ -563,6 +664,29 @@ export class CutawayViewer {
     this.markDirty(0.3);
   }
 
+  setSpeed(multiplier: number) {
+    this.speed = THREE.MathUtils.clamp(multiplier, 0.25, 2.5);
+    this.markDirty(0.15);
+  }
+
+  setQuality(quality: QualityPreset) {
+    this.renderScale.setQuality(quality);
+    this.markDirty(0.2);
+  }
+
+  setCameraPreset(preset: CameraPreset) {
+    this.orbit.setPreset(preset);
+    this.markDirty(0.6);
+  }
+
+  setPinsEnabled(enabled: boolean) {
+    this.pinsEnabled = enabled;
+    if (!this.quizMode) {
+      this.hotspots.setVisible(enabled);
+      this.markDirty(0.25);
+    }
+  }
+
   /** Ghosts everything except one assembly layer. `null` clears it. */
   setLayerFocus(layer: number | null) {
     if (layer === null || !this.assembly) {
@@ -586,12 +710,22 @@ export class CutawayViewer {
   setFocus(partIds: string[] | null) {
     const focus = partIds && partIds.length ? new Set(partIds) : null;
     this.tools.focus = focus;
-    this.tools.focusFloor =
-      focus && this.assembly
-        ? Math.min(...this.assembly.parts.filter((part) => focus.has(part.def.id)).map((part) => part.def.layer))
-        : 0;
+    const matched = focus && this.assembly
+      ? this.assembly.parts.filter((part) => focus.has(part.def.id))
+      : [];
+    this.tools.focusFloor = matched.length
+      ? Math.min(...matched.map((part) => part.def.layer))
+      : 0;
+    if (matched.length) {
+      const centroid = new THREE.Vector3();
+      for (const part of matched) centroid.add(part.world);
+      centroid.divideScalar(matched.length);
+      this.orbit.lookAtPoint(centroid);
+    } else if (!this.selected) {
+      this.orbit.lookAtPoint(null);
+    }
     this.applyTools();
-    this.markDirty(0.5);
+    this.markDirty(0.6);
   }
 
   /**
@@ -679,6 +813,27 @@ export class CutawayViewer {
     } else {
       assembly.setClipping(null);
     }
+    this.updateCutFrame();
+
+    // Declutter dense assembled models: show shallow outer dots at rest, reveal all
+    // internal dots as soon as the user explodes, peels, cuts, x-rays, or focuses.
+    const visiblePartCount = assembly.parts.filter((p) => !p.def.hidden).length;
+    const exploringInside =
+      this.quizMode ||
+      this.tools.explode > 0.05 ||
+      this.tools.peel > 0 ||
+      this.tools.cut > 0.05 ||
+      this.tools.xray ||
+      this.tools.focus !== null ||
+      this.selected !== null;
+    if (!exploringInside && visiblePartCount > 14) {
+      this.hotspots.setLayerFilter(0);
+    } else {
+      this.hotspots.setLayerFilter(null);
+    }
+    if (!this.quizMode) {
+      this.hotspots.setVisible(this.pinsEnabled);
+    }
   }
 
   // ------------------------------------------------------------------- loop
@@ -705,7 +860,7 @@ export class CutawayViewer {
     }
 
     if (this.tools.running && this.assembly) {
-      this.cycle += delta * CYCLE_RATE * Math.PI * 2;
+      this.cycle += delta * CYCLE_RATE * this.speed * Math.PI * 2;
       this.assembly.setExplode(this.tools.explode);
       this.assembly.setCycle(this.cycle);
       this.assembly.refreshWorld();
@@ -744,6 +899,11 @@ export class CutawayViewer {
     (this.shadow.material as THREE.MeshBasicMaterial).map?.dispose();
     (this.shadow.material as THREE.MeshBasicMaterial).dispose();
     this.shadow.geometry.dispose();
+    (this.turntable.material as THREE.MeshBasicMaterial).map?.dispose();
+    (this.turntable.material as THREE.MeshBasicMaterial).dispose();
+    this.turntable.geometry.dispose();
+    (this.cutFrame.material as THREE.LineBasicMaterial).dispose();
+    this.cutFrame.geometry.dispose();
     this.renderScale.dispose();
     this.renderer.dispose();
   }

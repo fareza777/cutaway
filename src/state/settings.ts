@@ -8,12 +8,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { palettes, readableAccent, type Palette, type ThemeMode } from '@/ui/theme';
 import { translate, translateCategory, type Locale, type TranslationKey } from '@/i18n/strings';
+import type { QualityPreset } from '@/engine/RenderScale';
 import { DEFAULT_THEME_MODE } from './defaults';
+
+export type LibraryLayout = 'grid' | 'list';
 
 type SettingsState = {
   mode: ThemeMode;
   locale: Locale;
+  quality: QualityPreset;
+  tactileEnabled: boolean;
+  libraryLayout: LibraryLayout;
   setLocale: (locale: Locale) => void;
+  setQuality: (quality: QualityPreset) => void;
+  setTactileEnabled: (enabled: boolean) => void;
+  setLibraryLayout: (layout: LibraryLayout) => void;
   /** False until the welcome flow has been seen or skipped. */
   onboarded: boolean;
   /** True once the persisted value has been read back from storage. */
@@ -28,7 +37,13 @@ export const useSettings = create<SettingsState>()(
     (set, get) => ({
       mode: DEFAULT_THEME_MODE,
       locale: 'en',
+      quality: 'auto',
+      tactileEnabled: true,
+      libraryLayout: 'grid',
       setLocale: (locale) => set({ locale }),
+      setQuality: (quality) => set({ quality }),
+      setTactileEnabled: (tactileEnabled) => set({ tactileEnabled }),
+      setLibraryLayout: (libraryLayout) => set({ libraryLayout }),
       onboarded: false,
       hydrated: false,
       setMode: (mode) => set({ mode }),
@@ -38,7 +53,14 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'cutaway.settings.v1',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ mode: state.mode, locale: state.locale, onboarded: state.onboarded }),
+      partialize: (state) => ({
+        mode: state.mode,
+        locale: state.locale,
+        quality: state.quality,
+        tactileEnabled: state.tactileEnabled,
+        libraryLayout: state.libraryLayout,
+        onboarded: state.onboarded,
+      }),
       // Storage is async, so the first render happens before the stored answer
       // arrives. Routing on `onboarded` before that would flash the welcome
       // flow at somebody who finished it months ago.

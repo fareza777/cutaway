@@ -1,9 +1,6 @@
 /**
- * Settings.
- *
- * Three things only: language, appearance, and a way to wipe what the app has
- * remembered about you. There is nothing else to configure because there is
- * nothing else stored — no account, no sync, no analytics.
+ * Settings: language, appearance, 3D graphics quality, tactile feedback,
+ * Remove Ads IAP, data controls, and About Cutaway / F7 Developer.
  */
 
 import { useEffect, useState } from 'react';
@@ -13,8 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import type { QualityPreset } from '@/engine/RenderScale';
 import { LOCALES, type Locale } from '@/i18n/strings';
-import { useColors, useReadableAccent, useLocale, useSettings, useT, useThemeMode } from '@/state/settings';
+import { useColors, useLocale, useReadableAccent, useSettings, useT, useThemeMode } from '@/state/settings';
 import { useFavourites } from '@/state/favorites';
 import { useProgress } from '@/state/progress';
 import { GhostButton, Label, PrimaryButton, Text, Touchable } from '@/ui/primitives';
@@ -45,8 +43,12 @@ export default function Settings() {
   const t = useT();
   const locale = useLocale();
   const mode = useThemeMode();
+  const quality = useSettings((state) => state.quality);
+  const tactileEnabled = useSettings((state) => state.tactileEnabled);
   const setLocale = useSettings((state) => state.setLocale);
   const setMode = useSettings((state) => state.setMode);
+  const setQuality = useSettings((state) => state.setQuality);
+  const setTactileEnabled = useSettings((state) => state.setTactileEnabled);
   const clearFavourites = useFavourites((state) => state.clear);
   const resetProgress = useProgress((state) => state.reset);
   const removeAds = useMonetization((state) => state.removeAds);
@@ -57,6 +59,7 @@ export default function Settings() {
   const [purchaseBusy, setPurchaseBusy] = useState(false);
   const [purchaseFailed, setPurchaseFailed] = useState(false);
   const privacyPolicyUrl = (Constants.expoConfig?.extra as { privacyPolicyUrl?: string } | undefined)?.privacyPolicyUrl;
+  const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
   useEffect(() => {
     let active = true;
@@ -93,8 +96,6 @@ export default function Settings() {
     }
   };
 
-  // The https link opens the Play Store app itself; the market:// scheme is the
-  // fallback and can still raise a store chooser on some devices.
   const handleRate = async () => {
     setLinkFailed(false);
     if (!(await openUrl(PLAY_STORE_URL)) && !(await openUrl(MARKET_URL))) setLinkFailed(true);
@@ -146,11 +147,18 @@ export default function Settings() {
     </Touchable>
   );
 
+  const QUALITY_OPTIONS: { id: QualityPreset; label: string; hint: string }[] = [
+    { id: 'auto', label: t('settings.qualityAuto'), hint: t('settings.qualityAutoHint') },
+    { id: 'balanced', label: t('settings.qualityBalanced'), hint: t('settings.qualityBalancedHint') },
+    { id: 'high', label: t('settings.qualityHigh'), hint: t('settings.qualityHighHint') },
+  ];
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      <View style={{ height: insets.top, backgroundColor: colors.bg }} />
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + space.xl,
+          paddingTop: space.md,
           paddingBottom: insets.bottom + space.xxl,
           paddingHorizontal: space.xl,
           gap: space.xl,
@@ -184,14 +192,52 @@ export default function Settings() {
 
         <View style={{ gap: space.sm }}>
           <Label>{t('settings.appearance')}</Label>
-          <Row label={t('settings.dark')} selected={mode === 'dark'} onPress={() => setMode('dark')} />
-          <Row label={t('settings.light')} selected={mode === 'light'} onPress={() => setMode('light')} />
+          <View style={styles.twoCol}>
+            <View style={{ flex: 1 }}>
+              <Row label={t('settings.light')} selected={mode === 'light'} onPress={() => setMode('light')} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Row label={t('settings.dark')} selected={mode === 'dark'} onPress={() => setMode('dark')} />
+            </View>
+          </View>
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Label>{t('settings.graphics')}</Label>
+          {QUALITY_OPTIONS.map((option) => (
+            <Row
+              key={option.id}
+              label={option.label}
+              hint={option.hint}
+              selected={quality === option.id}
+              onPress={() => setQuality(option.id)}
+            />
+          ))}
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Label>{t('settings.tactile')}</Label>
+          <View style={styles.twoCol}>
+            <View style={{ flex: 1 }}>
+              <Row label={t('settings.on')} selected={tactileEnabled} onPress={() => setTactileEnabled(true)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Row label={t('settings.off')} selected={!tactileEnabled} onPress={() => setTactileEnabled(false)} />
+            </View>
+          </View>
+          <Text variant="caption" color={colors.textFaint} style={styles.justified}>
+            {t('settings.tactileHint')}
+          </Text>
         </View>
 
         <View style={{ gap: space.sm }}>
           <Label>{t('settings.ads')}</Label>
           <View style={[styles.purchaseCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-            <Ionicons name={removeAds ? 'checkmark-circle' : 'megaphone-outline'} size={22} color={removeAds ? colors.correct : ACCENT} />
+            <Ionicons
+              name={removeAds ? 'checkmark-circle' : 'megaphone-outline'}
+              size={22}
+              color={removeAds ? colors.correct : ACCENT}
+            />
             <View style={{ flex: 1, gap: 3 }}>
               <Text variant="heading">{removeAds ? t('settings.removeAdsPurchased') : t('settings.removeAds')}</Text>
               <Text variant="caption" color={colors.textFaint}>
@@ -201,7 +247,13 @@ export default function Settings() {
           </View>
           {!removeAds ? (
             <PrimaryButton
-              label={purchaseBusy ? t('settings.purchaseLoading') : productPrice ? `${t('settings.removeAds')} · ${productPrice}` : t('settings.removeAdsCta')}
+              label={
+                purchaseBusy
+                  ? t('settings.purchaseLoading')
+                  : productPrice
+                    ? `${t('settings.removeAds')} · ${productPrice}`
+                    : t('settings.removeAdsCta')
+              }
               accent={ACCENT}
               onPress={() => void handlePurchase()}
               disabled={purchaseBusy}
@@ -271,25 +323,37 @@ export default function Settings() {
 
         {privacyOptionsRequired ? (
           <View style={{ gap: space.sm }}>
-            <GhostButton label={t('settings.adPrivacy')} onPress={() => {
-              setPrivacyFailed(false);
-              void showAdPrivacyOptions().catch(() => setPrivacyFailed(true));
-            }} />
-            {privacyFailed ? <Text variant="caption" color={colors.wrong}>{t('settings.adPrivacyFailed')}</Text> : null}
+            <GhostButton
+              label={t('settings.adPrivacy')}
+              onPress={() => {
+                setPrivacyFailed(false);
+                void showAdPrivacyOptions().catch(() => setPrivacyFailed(true));
+              }}
+            />
+            {privacyFailed ? (
+              <Text variant="caption" color={colors.wrong}>
+                {t('settings.adPrivacyFailed')}
+              </Text>
+            ) : null}
           </View>
         ) : null}
 
-        {privacyPolicyUrl ? (
-          <Touchable onPress={() => void Linking.openURL(privacyPolicyUrl)} accessibilityRole="link">
-            <Text variant="caption" color={accentText}>
-              {t('settings.privacy')}
-            </Text>
-          </Touchable>
-        ) : null}
-
-        <Text variant="caption" color={colors.textFaint} style={[styles.justified, { marginTop: space.lg }]}>
-          {t('settings.about')}
-        </Text>
+        <View style={[styles.aboutCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text variant="heading">{t('settings.aboutTitle')}</Text>
+          <Text variant="caption" color={accentText}>
+            {t('settings.version', { version: appVersion })}
+          </Text>
+          <Text variant="caption" color={colors.textMuted} style={styles.justified}>
+            {t('settings.about')}
+          </Text>
+          {privacyPolicyUrl ? (
+            <Touchable onPress={() => void Linking.openURL(privacyPolicyUrl)} accessibilityRole="link" style={{ marginTop: space.xs }}>
+              <Text variant="caption" color={accentText}>
+                {t('settings.privacy')}
+              </Text>
+            </Touchable>
+          ) : null}
+        </View>
       </ScrollView>
     </View>
   );
@@ -306,6 +370,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  twoCol: { flexDirection: 'row', gap: space.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -321,6 +386,12 @@ const styles = StyleSheet.create({
     padding: space.lg,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  aboutCard: {
+    padding: space.lg,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: space.xs,
   },
   justified: { textAlign: 'justify', lineHeight: 20 },
 });

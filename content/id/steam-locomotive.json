@@ -1,0 +1,294 @@
+{
+  "title": "Lokomotif Uap 4-6-2",
+  "subtitle": "Ketel panas lanjut, mekanisme katup & roda penggerak terkopel",
+  "summary": "Lokomotif uap ekspres tipe Pasifik mengubah panas bara batu bara menjadi gaya tarik berkelanjutan. Gas panas mengalir dari ruang bakar tembaga melewati pipa api dan saluran panas lanjut untuk mendidihkan serta mengeringkan uap bertekanan tinggi, yang kemudian diatur oleh katup torak kembar menuju silinder kerja ganda guna memutar enam roda penggerak besar melalui kepala silang, batang penghubung, dan mekanisme katup Walschaerts.",
+  "scale": "≈ panjang mesin 15 m · roda penggerak 2,0 m",
+  "parts": {
+    "boiler_cladding": {
+      "name": "Selubung Pelapis Ketel",
+      "short": "Cangkang baja berinsulasi yang membungkus tabung ketel dan ruang bakar",
+      "detail": "Panel pelat baja tipis yang dijepit pita kuningan menahan lapisan insulasi wol mineral rapat pada bejana tekan. Menjaga panas tetap di dalam tabung mengurangi pemborosan bahan bakar saat melaju kencang di udara dingin serta menjaga permukaan luar tetap mulus."
+    },
+    "smokebox_shell": {
+      "name": "Kotak Asap & Pintu Berengsel",
+      "short": "Drum depan kedap udara tempat gas buang bercampur dengan uap bekas",
+      "detail": "Dikunci rapat oleh tuas pengunci tengah, kotak asap mempertahankan ruang hampa parsial yang ditarik oleh pipa sembur. Membuka pintu cembung depan memberi akses bagi teknisi untuk membersihkan abu, menyapu pipa api, dan memeriksa kepala pemanas lanjut."
+    },
+    "smokestack": {
+      "name": "Cerobong Asap",
+      "short": "Cerobong besi cor tirus yang mengarahkan uap buang dan asap ke atas",
+      "detail": "Bekerja sebagai difuser pasangan dari pompa ejektor, cerobong melebar ini selaras dengan nosel pipa sembur di bawahnya. Tingginya mengangkat asap korosif menjauh dari jendela kabin agar masinis tetap memiliki pandangan jelas ke depan."
+    },
+    "steam_dome": {
+      "name": "Kubah Uap",
+      "short": "Rumah pengumpul tinggi untuk mengambil uap kering jauh di atas air mendidih",
+      "detail": "Ditempatkan pada titik tertinggi tabung ketel, kubah ini mencegah percikan air cair masuk ke saluran katup pengatur bahkan ketika lokomotif menanjak curam atau berakselerasi kuat."
+    },
+    "sand_dome": {
+      "name": "Kubah Pasir & Pipa Penabur",
+      "short": "Wadah pasir silika kering dengan pipa mengarah tepat di depan roda penggerak",
+      "detail": "Panas ketel menjaga pasir tetap kering sempurna agar mengalir lancar melalui pipa sempit ke permukaan rel yang basah atau licin, melipatgandakan gesekan roda terhadap rel saat menarik rangkaian kereta berat."
+    },
+    "cab_house": {
+      "name": "Kabin Masinis",
+      "short": "Ruang pelindung terpaku keling bagi masinis, juru api, dan tuas kendali",
+      "detail": "Dibangun dengan atap melengkung berventilasi dan jendela pandang depan, kabin melindungi awak dari terpaan angin serta percikan bara sambil membiarkan panel belakang ketel terbuka untuk memasukkan batu bara ke tungku."
+    },
+    "running_boards": {
+      "name": "Papan Pijakan & Pegangan Tangan",
+      "short": "Jalur pijakan samping, rel pegangan kuningan, dan tangga kabin di kedua sisi",
+      "detail": "Pijakan baja kokoh membentang sepanjang sisi lokomotif, memberi pijakan aman bagi petugas perawatan untuk melumasi pena batang gerak, memeriksa pipa pasir, serta berjalan menuju kotak asap."
+    },
+    "cowcatcher_pilot": {
+      "name": "Penghalau Rintangan & Balok Bumper",
+      "short": "Penepis depan berkisi bentuk V, balok penyangga baja, dan alat perangkai",
+      "detail": "Batang baja miring menyingkirkan rintangan di atas rel ke samping agar tidak terjepit di bawah roda depan, sementara balok bumper masif meredam benturan langsir melalui perangkai depan."
+    },
+    "headlamp": {
+      "name": "Lampu Sorot Lokomotif",
+      "short": "Lampu sorot parabolik depan yang menerangi jalur rel pada malam hari",
+      "detail": "Terpasang tinggi di bagian depan kotak asap dengan reflektor kerucut dalam dan bingkai kuningan, lampu sorot memancarkan berkas cahaya fokus jauh menyusuri rel agar sinyal dan perlintasan terlihat tepat waktu."
+    },
+    "air_brake_compressor": {
+      "name": "Kompresor Rem Udara & Tangki Utama",
+      "short": "Pompa udara bertenaga uap dan dua tangki penyimpan untuk sistem rem kereta",
+      "detail": "Pompa uap majemuk bersirip mengisi dua tangki udara utama di bawah papan pijakan. Udara bertekanan menjaga pipa rem menerus sepanjang seluruh rangkaian kereta; penurunan tekanan pipa langsung mengaktifkan rem di setiap gerbong."
+    },
+    "safety_valves": {
+      "name": "Katup Pengaman Tekanan",
+      "short": "Sepasang katup kuningan berpegas pencegah tekanan berlebih pada ketel",
+      "detail": "Dikalibrasi membuka cepat pada tekanan kerja maksimum, katup pengaman kembar ini langsung membuang kelebihan uap ke udara bebas apabila tekanan ketel terus meningkat saat kereta berhenti."
+    },
+    "boiler_pressure_shell": {
+      "name": "Bejana Tekan Ketel",
+      "short": "Tabung air baja tebal yang disekat pelat pipa berlubang di kedua ujung",
+      "detail": "Dibuat dari pelat baja ketel tebal untuk menahan tekanan internal lebih dari 16 bar, bejana ini menampung ribuan liter air mendidih yang menyelimuti ruang bakar dan seluruh pipa api."
+    },
+    "copper_firebox": {
+      "name": "Ruang Bakar Tembaga & Lengkungan Bata",
+      "short": "Kamar tungku tembaga yang dikelilingi selubung air dan baut penahan",
+      "detail": "Tembaga menghantarkan panas radiasi bara dengan sangat cepat ke air ketel di sekitarnya, sementara ratusan baut penahan memperkuat dinding datarnya melawan tekanan besar. Lengkungan bata tahan api memutar lidah api ke atas agar pembakaran sempurna."
+    },
+    "fire_grate_ashpan": {
+      "name": "Kisi Tungku & Penampung Abu",
+      "short": "Batang tungku besi cor goyang dan corong abu bawah dengan peredam udara",
+      "detail": "Batu bara membara di atas kisi besi cor bercelahan yang memasukkan udara pembakaran dari bawah. Membuka katup peredam abu mengatur aliran udara, sedangkan menggoyangkan kisi menjatuhkan kerak abu ke corong bawah."
+    },
+    "fire_tubes_bundle": {
+      "name": "Berkas Pipa Api & Saluran Besar",
+      "short": "Lorong gas mendatar yang memindahkan panas ke seluruh air ketel",
+      "detail": "Dua belas pipa api bawah dan enam saluran atas berukuran besar melipatgandakan luas bidang perpindahan panas antara ruang bakar dan kotak asap. Air mendidih membasahi sisi luar setiap pipa sehingga energi panas gas buang terserap maksimal."
+    },
+    "superheater_elements": {
+      "name": "Kepala & Pipa Pemanas Lanjut",
+      "short": "Pipa uap berbentuk jepit rambut di saluran atas untuk memanaskan uap melampaui titik didih",
+      "detail": "Uap jenuh masuk ke kepala pemanas lanjut di kotak asap lalu berputar balik jauh ke dalam saluran api terpanas sebelum kembali. Menaikkan suhu uap melampaui 350 °C mencegah pengembunan di silinder dan menghemat konsumsi batu bara secara drastis."
+    },
+    "regulator_valve": {
+      "name": "Katup Pengatur Uap",
+      "short": "Katup geser di dalam kubah untuk menakar aliran uap dari ketel",
+      "detail": "Terhubung melalui batang tarik panjang di dalam ketel menuju tuas kabin, katup pengatur membuka celah terukur di dalam kubah uap guna mengendalikan seberapa besar uap bertekanan masuk ke pipa utama."
+    },
+    "dry_steam_pipe": {
+      "name": "Pipa Uap Kering & Cabang Silinder",
+      "short": "Saluran uap bertekanan tinggi penghubung katup pengatur, pemanas lanjut, dan silinder",
+      "detail": "Pipa pusat besar membawa uap jenuh kering ke depan menuju kepala pemanas lanjut, lalu sepasang pipa cabang melengkung menyalurkan uap panas lanjut turun di dalam kotak asap langsung ke ruang katup tiap silinder."
+    },
+    "blastpipe_petticoat": {
+      "name": "Pipa Sembur & Corong Tarik",
+      "short": "Nosel uap buang yang menyedot udara segar melewati unggun api",
+      "detail": "Uap bekas yang keluar dari silinder melesat ke atas melalui pipa sembur tirus menuju corong tarik dan cerobong. Semburan berdenyut itu menciptakan hisapan otomatis: semakin berat kerja mesin, semakin kencang bara menyala."
+    },
+    "cab_backhead_controls": {
+      "name": "Panel Kendali Dinding Belakang",
+      "short": "Pintu tungku, tuas gas, roda pembalik, pengukur tekanan & gelas duga air",
+      "detail": "Seluruh penunjuk penting ketel dan kendali mekanis bertemu di dinding belakang kabin: dua manometer Bourdon memantau tekanan ketel dan pipa rem, gelas duga menjaga tinggi air aman, dan ulir pembalik mengatur langkah potong katup."
+    },
+    "feedwater_injectors": {
+      "name": "Injektor Air Umpan Uap Langsung",
+      "short": "Semburan uap tanpa komponen bergerak yang mendorong air dingin masuk ke ketel",
+      "detail": "Memanfaatkan semburan uap supersonik yang mengembun di dalam kerucut perunggu tirus, tiap injektor mempercepat air dingin hingga tekanan dinamisnya melampaui tekanan ketel, lalu mendorongnya melewati katup searah atas."
+    },
+    "steam_cylinders": {
+      "name": "Silinder Uap Kerja Ganda",
+      "short": "Sepasang silinder daya besi cor dan batang pemandu kepala silang",
+      "detail": "Uap bertekanan mendorong bergantian pada kedua sisi muka tiap torak, menghasilkan empat dorongan tenaga per putaran roda dari kedua silinder. Batang pemandu kembar menjaga gerakan kepala silang lurus sejajar sumbu lubang silinder."
+    },
+    "pistons_rods": {
+      "name": "Torak & Batang Torak",
+      "short": "Torak baja bercincin perapat pengubah tekanan uap menjadi dorongan bolak-balik",
+      "detail": "Cincin besi cor terbelah menyekat uap bertekanan tinggi pada kedua permukaan torak sementara batang baja halus meneruskan gaya dorong-tarik besar melewati paking logam menuju kepala silang."
+    },
+    "valve_chests": {
+      "name": "Ruang Katup Torak",
+      "short": "Tabung uap atas dengan katup gelendong pengatur masuk dan buang uap",
+      "detail": "Terletak tepat di atas silinder utama, katup gelendong seimbang bergerak berbeda fase 90 derajat dari torak. Katup ini memasukkan uap segar, memutus pasokan lebih awal untuk ekspansi hemat energi, lalu membuka saluran buang ke pipa sembur."
+    },
+    "crossheads": {
+      "name": "Kepala Silang Geser",
+      "short": "Blok baja terpandu yang menyerap gaya samping batang penghubung",
+      "detail": "Karena batang penghubung mengayun naik-turun saat roda berputar, kepala silang meluncur di sepanjang batang pemandu kaku untuk menyerap seluruh gaya vertikal agar batang torak tidak pernah melengkung di dalam paking."
+    },
+    "main_connecting_rods": {
+      "name": "Batang Penghubung Utama",
+      "short": "Batang baja profil I pengubah gerak lurus kepala silang menjadi putaran roda",
+      "detail": "Beralur untuk memaksimalkan kekakuan sekaligus menekan bobot gerak bolak-balik, sepasang batang utama ini menautkan pena kepala silang langsung ke pena engkol besar pada gandar penggerak tengah."
+    },
+    "coupling_side_rods": {
+      "name": "Batang Kopel Samping",
+      "short": "Batang baja yang menyatukan ketiga pasang roda penggerak dalam putaran serempak",
+      "detail": "Dengan menghubungkan pena engkol depan, tengah, dan belakang pada sudut seragam, batang kopel membagi torsi silinder ke seluruh enam roda penggerak sehingga daya cengkeram berlipat tiga tanpa selip."
+    },
+    "walschaerts_gear": {
+      "name": "Mekanisme Katup Walschaerts",
+      "short": "Engkol eksentrik luar, tautan ekspansi & tuas kombinasi pengatur waktu katup",
+      "detail": "Dirancang di luar rangka agar mudah dirawat, mekanisme Walschaerts memadukan dua gerak: engkol eksentrik mengayunkan tautan ekspansi lengkung sementara kepala silang menambahkan gerak awal lewat tuas kombinasi. Menaik-turunkan batang radius membalik arah laju serta menyetel bukaan uap."
+    },
+    "bar_main_frame": {
+      "name": "Rangka Utama Batang Baja",
+      "short": "Sepasang rangka sisi baja struktural, dudukan gandar, dan palang penguat",
+      "detail": "Dipotong dari pelat baja tempa tebal dan diperkaku oleh palang melintang berat, rangka utama memikul bobot ketel, menambatkan silinder, serta memandu tiap kotak gandar penggerak dalam celah vertikalnya."
+    },
+    "leading_bogie_frame": {
+      "name": "Rangka Bogie Pengarah Depan",
+      "short": "Kereta roda empat berporos putar yang memandu lokomotif memasuki tikungan",
+      "detail": "Berputar mulus mengelilingi poros tumpu pusat di bawah silinder, bogie depan mengarahkan susunan roda penggerak yang panjang dan kaku secara aman melintasi wesel serta tikungan kecepatan tinggi."
+    },
+    "leading_axle_front": {
+      "name": "Gandar Pengarah Terdepan",
+      "short": "Pasangan pertama roda berjari-jari kecil di depan blok silinder",
+      "detail": "Berdiameter separuh dari roda penggerak utama, roda berban baja berflens ini berputar dua kali lebih cepat untuk menelusuri lengkungan rel secara mulus dan menyangga beban kotak asap depan."
+    },
+    "leading_axle_rear": {
+      "name": "Gandar Pengarah Belakang",
+      "short": "Pasangan kedua roda pengarah pelengkap bogie empat roda depan",
+      "detail": "Berpasangan dengan gandar terdepan di dalam rangka bogie berputar, set roda ini membagi beban ujung depan secara merata ke rel serta meredam goyangan samping pada kecepatan ekspres."
+    },
+    "front_driving_axle": {
+      "name": "Gandar Penggerak Depan",
+      "short": "Pasangan pertama roda penggerak berjari-jari 2 meter dengan pemberat imbang",
+      "detail": "Diameter roda besar memungkinkan laju ekspres di atas 140 km/jam pada kecepatan torak yang wajar. Pemberat imbang sabit berlawanan sisi dengan pena engkol menyeimbangkan massa batang berputar agar tidak menghentak rel."
+    },
+    "main_driving_axle": {
+      "name": "Gandar Penggerak Utama",
+      "short": "Gandar penggerak tengah penerima dorongan langsung dari batang utama",
+      "detail": "Memikul pena engkol terberat dan pemberat imbang terbesar, gandar tengah menerima seluruh gaya torak terlebih dahulu sebelum meneruskan sebagian torsi ke depan dan belakang lewat batang kopel."
+    },
+    "rear_driving_axle": {
+      "name": "Gandar Penggerak Belakang",
+      "short": "Gandar penggerak ketiga pelengkap kelompok traksi enam roda terkopel",
+      "detail": "Disetel berselisih sudut 90 derajat antara sisi kiri dan kanan bersama kedua gandar lainnya, gandar belakang memastikan selalu ada minimal satu silinder berdaya ungkit penuh saat berangkat dari diam."
+    },
+    "trailing_truck": {
+      "name": "Gandar Penyangga Belakang",
+      "short": "Gandar dua roda belakang penopang ruang bakar lebar tipe Pasifik dan kabin",
+      "detail": "Roda berukuran lebih kecil di bawah kabin memungkinkan ruang bakar dalam dan lebar tanpa meninggikan titik berat ketel—terobosan utama dari susunan roda 4-6-2 Pasifik."
+    },
+    "leaf_springs_brakes": {
+      "name": "Pegas Daun & Rem Sepatu",
+      "short": "Suspensi pegas daun berlapis penyeimbang dan sepatu rem roda bertenaga udara",
+      "detail": "Pegas daun baja berlapis yang dihubungkan balok penyeimbang menjaga tekanan setiap roda penggerak tetap merata pada rel tidak rata, sedangkan silinder rem bawah menarik sepatu besi cor rapat ke enam tapak roda penggerak."
+    }
+  },
+  "steps": [
+    {
+      "title": "Membakar batu bara di ruang bakar berselubung air",
+      "body": "Batu bara menyala hebat di atas kisi tungku goyang dalam ruang bakar tembaga. Lengkungan bata miring membelokkan lidah api menyapu langit-langit tungku agar panas radiasi cepat terserap air ketel di sekitarnya."
+    },
+    {
+      "title": "Mendidihkan air melewati berkas pipa api",
+      "body": "Gas panas melesat ke depan melalui berkas rapat pipa api mendatar dan saluran besar atas yang terendam di dalam bejana tekan ketel, mengubah ribuan liter air menjadi uap jenuh bertekanan tinggi."
+    },
+    {
+      "title": "Mengambil uap kering lalu memanaskannya lebih lanjut",
+      "body": "Membuka katup pengatur di dalam kubah uap tinggi mengalirkan uap kering ke kepala pemanas lanjut, tempat pipa jepit rambut di saluran terpanas memanaskan uap jauh melampaui titik didih agar tidak mengembun di silinder."
+    },
+    {
+      "title": "Menakar uap melalui katup torak",
+      "body": "Uap panas lanjut mengalir turun melewati pipa cabang kotak asap menuju ruang katup torak atas. Katup gelendong yang digerakkan mekanisme Walschaerts bergantian memasukkan uap ke kedua sisi torak dan memutus pasokan lebih awal agar hemat tenaga."
+    },
+    {
+      "title": "Mendorong torak dan kepala silang terpandu",
+      "body": "Uap bertekanan tinggi mendorong sepasang torak maju mundur di dalam silinder besi cor. Kepala silang meluncur di antara batang pemandu baja kaku sehingga gaya vertikal batang penghubung tidak membengkokkan batang torak."
+    },
+    {
+      "title": "Mengubah dorongan lurus menjadi traksi terkopel",
+      "body": "Batang penghubung utama profil I memutar gandar penggerak tengah, sedangkan batang kopel samping mengunci ketiga pasang roda penggerak raksasa agar keenam roda mencengkeram rel secara serempak."
+    },
+    {
+      "title": "Uap buang mengipasi bara makin panas",
+      "body": "Uap bekas keluar dari silinder menuju pipa sembur di kotak asap lalu melesat naik melewati corong tarik dan cerobong, menciptakan kevakuman parsial yang menyedot oksigen segar lewat kisi tungku sebagai umpan balik alami."
+    },
+    {
+      "title": "Mengisi air, membelok stabil, dan mengerem aman",
+      "body": "Injektor uap langsung memompa air umpan dingin masuk ke ketel bertekanan, bogie pengarah empat roda depan dan gandar belakang menstabilkan rangka berat di tikungan, serta kompresor udara menggerakkan sepatu rem."
+    }
+  ],
+  "quiz": [
+    {
+      "prompt": "Ketuk rangkaian pipa jepit rambut yang memanaskan uap melampaui titik didih untuk mencegah pengembunan di silinder."
+    },
+    {
+      "prompt": "Mengapa api tungku lokomotif uap otomatis menyala lebih panas saat mesin bekerja lebih keras?",
+      "choices": [
+        "Kipas listrik berputar makin cepat mengikuti putaran roda",
+        "Semburan uap buang silinder yang lebih kuat lewat pipa sembur menyedot tarikan udara lebih dalam melalui tungku",
+        "Katup pengaman meniupkan tambahan oksigen ke dalam ruang bakar",
+        "Kubah pasir menaburkan butiran pengoksidasi ke atas kisi bara"
+      ],
+      "explain": "Uap bekas yang menyembur keluar dari pipa sembur menuju cerobong bekerja seperti ejektor vakum: kebutuhan uap lebih besar menghasilkan hembusan buang lebih kuat sehingga menarik udara lebih banyak lewat kisi tungku."
+    },
+    {
+      "prompt": "Ketuk mekanisme tautan luar yang mengatur waktu katup torak sekaligus memungkinkan masinis membalik arah laju."
+    },
+    {
+      "prompt": "Apakah fungsi utama kepala silang yang meluncur di antara batang pemandu mendatar?",
+      "choices": [
+        "Memompa air dari gerbong persediaan menuju ketel",
+        "Menyerap gaya samping vertikal dari batang penghubung agar batang torak bergerak lurus sempurna",
+        "Mengatur tekanan udara di dalam tangki rem utama",
+        "Mendinginkan uap panas lanjut sebelum masuk ke ruang katup"
+      ],
+      "explain": "Saat batang penghubung mengayun mengikuti lintasan pena engkol, kepala silang menyalurkan gaya vertikal ke batang pemandu kaku sehingga batang torak dan perapat silinder tidak melengkung."
+    },
+    {
+      "prompt": "Ketuk batang yang menyelaraskan ketiga pasang roda penggerak besar demi daya tarik maksimal."
+    },
+    {
+      "prompt": "Apakah arti notasi susunan roda '4-6-2' (tipe Pasifik)?",
+      "choices": [
+        "4 silinder, 6 tabung ketel, dan 2 cerobong asap",
+        "4 roda bogie pengarah depan, 6 roda penggerak terkopel, dan 2 roda penyangga belakang",
+        "4 katup pengaman, 6 pipa api, dan 2 kompresor udara",
+        "4 rangka batang, 6 batang kopel, dan 2 kepala silang"
+      ],
+      "explain": "Notasi Whyte menghitung jumlah seluruh roda dari depan ke belakang: bogie pengarah empat roda di depan, enam roda penggerak terkopel di tengah, dan dua roda belakang penopang ruang bakar lebar."
+    },
+    {
+      "prompt": "Ketuk kamar tungku berbahan tembaga tempat bara memancarkan panas ke air ketel di sekitarnya."
+    },
+    {
+      "prompt": "Bagaimana injektor uap langsung mampu memasukkan air ke dalam ketel yang sudah bertekanan penuh?",
+      "choices": [
+        "Menggunakan pompa roda gigi listrik bertekanan tinggi",
+        "Uap supersonik yang mengembun memindahkan momentum kinetik besar ke air dingin di dalam kerucut tirus",
+        "Gaya gravitasi semata mengalirkan air dari puncak kubah uap",
+        "Seluruh tekanan ketel dibuang sementara ke udara luar"
+      ],
+      "explain": "Uap yang melesat lewat nosel langsung mengembun saat menyentuh air dingin, menyusut volumenya secara drastis sembari memindahkan momentum tinggi menjadi pancaran padat yang mampu membuka katup searah ketel."
+    },
+    {
+      "prompt": "Ketuk sepasang katup kuningan di puncak ketel yang otomatis membuang uap bila tekanan terlalu tinggi."
+    },
+    {
+      "prompt": "Mengapa roda penggerak dilengkapi pemberat imbang berbentuk sabit di seberang pena engkolnya?",
+      "choices": [
+        "Untuk menyeimbangkan massa batang dan pena engkol berputar agar roda tidak menghentak rel pada kecepatan tinggi",
+        "Untuk menyimpan cadangan pasir saat menanjak di rel basah",
+        "Untuk bekerja sebagai baterai roda gila saat meluncur turun",
+        "Untuk mengunci flens roda agar tetap pada jalur lurus"
+      ],
+      "explain": "Pena engkol dan batang baja berat yang berputar tak seimbang pada kecepatan ekspres akan mengangkat lalu membanting roda ke rel tiap putaran; pemberat sabit meniadakan gaya sentrifugal tersebut."
+    }
+  ]
+}

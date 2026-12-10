@@ -144,7 +144,7 @@ try {
   const pristine = runVerifier(acceptedApk);
   const pristineOutput = `${pristine.stdout}\n${pristine.stderr}`;
   check(
-    'accepted 40-object APK satisfies the exact source and package contract',
+    'accepted 41-object APK satisfies the exact source and package contract',
     pristine.status === 0,
     `exit ${pristine.status}`,
   );
@@ -159,32 +159,32 @@ try {
     /Brand: 30\/30 current source-pixel matches/i.test(pristineOutput),
   );
   check(
-    'verifier requires exactly 40 source models',
-    !/source model count is 40, expected \d+/i.test(pristineOutput),
+    'verifier requires exactly 41 source models',
+    !/source model count is 41, expected \d+/i.test(pristineOutput),
   );
   check(
-    'verifier requires exactly 40 source object icons',
-    !/source object-icon count is 40, expected \d+/i.test(pristineOutput),
+    'verifier requires exactly 41 source object icons',
+    !/source object-icon count is 41, expected \d+/i.test(pristineOutput),
   );
   check(
-    'verifier proves all 32 Metro models match current source bytes',
-    /Models \(Metro\): 32\/32 exact assets\/\*\.glb byte matches/i.test(pristineOutput),
+    'verifier proves all 41 Metro models match current source bytes',
+    /Models \(Metro\): 41\/41 exact assets\/\*\.glb byte matches/i.test(pristineOutput),
   );
   check(
-    'verifier proves all 32 AAPT models match current source bytes',
-    /Models \(AAPT\): 32\/32 exact named resource-byte matches \(32 packaged model resources\)/i.test(pristineOutput),
+    'verifier proves all 41 AAPT models match current source bytes',
+    /Models \(AAPT\): 41\/41 exact named resource-byte matches \(41 packaged model resources\)/i.test(pristineOutput),
   );
   check(
-    'verifier proves exactly 80 GLB entries across both 40-model families',
-    /GLB archive set: 64\/64 entries across the exact Metro \+ AAPT families/i.test(pristineOutput),
+    'verifier proves exactly 82 GLB entries across both 41-model families',
+    /GLB archive set: 82\/82 entries across the exact Metro \+ AAPT families/i.test(pristineOutput),
   );
   check(
-    'verifier proves all 40 unique object icons match current source pixels',
-    /Object icons: 32\/32 exact named decoded-pixel matches \(40 packaged icon resources\)/i.test(pristineOutput),
+    'verifier proves all 41 unique object icons match current source pixels',
+    /Object icons: 41\/41 exact named decoded-pixel matches \(41 packaged icon resources\)/i.test(pristineOutput),
   );
   check(
-    'verifier proves all 40 current source icons are uniquely decodable',
-    /Source object icons: 40\/32 unique decoded-pixel hashes/i.test(pristineOutput)
+    'verifier proves all 41 current source icons are uniquely decodable',
+    /Source object icons: 41\/41 unique decoded-pixel hashes/i.test(pristineOutput)
       && !/source object icons have only/i.test(pristineOutput),
   );
 

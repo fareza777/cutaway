@@ -44,6 +44,7 @@ export class Hotspots {
   private lastSelected: string | null = null;
   private flashes = new Map<string, { correct: boolean; until: number }>();
   private visible = true;
+  private maxLayerFilter: number | null = null;
   private accent = new THREE.Color('#ffffff');
 
   private readonly toCamera = new THREE.Vector3();
@@ -98,6 +99,11 @@ export class Hotspots {
     this.group.visible = visible;
   }
 
+  /** Restricts visible dots to shallow layers when assembled, decluttering dense models. */
+  setLayerFilter(maxLayer: number | null) {
+    this.maxLayerFilter = maxLayer;
+  }
+
   /** Keeps dots a constant number of screen pixels across, at any zoom. */
   setPixelSize(pixels: number, viewportHeight: number, fovDegrees: number) {
     const fov = THREE.MathUtils.degToRad(fovDegrees);
@@ -144,7 +150,11 @@ export class Hotspots {
       this.worldUp.copy(centre).sub(camera.position).normalize();
       const facing = Math.abs(this.worldUp.dot(this.toCamera));
       const hidden = marker.part.meshes.every((mesh) => !mesh.visible);
-      const target = hidden ? 0 : THREE.MathUtils.smoothstep(facing, 0.1, 0.45);
+      const filteredOut =
+        this.maxLayerFilter !== null &&
+        marker.id !== selected &&
+        marker.part.def.layer > this.maxLayerFilter;
+      const target = hidden || filteredOut ? 0 : THREE.MathUtils.smoothstep(facing, 0.1, 0.45);
 
       const emphasisTarget = marker.id === selected ? 1 : 0;
       if (Math.abs(target - marker.opacity) > 0.003) settled = false;

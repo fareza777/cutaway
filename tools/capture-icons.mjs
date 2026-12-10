@@ -17,7 +17,7 @@ const CONTACT_SHEET = resolve(
 );
 const PORT = 5186;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const EXPECTED_COUNT = 40;
+const EXPECTED_COUNT = 41;
 const REQUESTED_IDS = (process.env.CUTAWAY_ICON_IDS ?? '')
   .split(',')
   .map((value) => value.trim())

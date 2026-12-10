@@ -44,9 +44,10 @@ export default function Saved() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      <View style={{ height: insets.top, backgroundColor: colors.bg }} />
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + space.xl,
+          paddingTop: space.md,
           paddingBottom: insets.bottom + space.xxl,
           paddingHorizontal: space.xl,
           gap: space.lg,

@@ -111,57 +111,133 @@ export function contactShadowTexture() {
 }
 
 /**
- * A studio in 32×16 pixels: bright above, a darker bounce below, and one
- * brighter panel to the side. Run through PMREM it gives metals something to
- * reflect, which is most of what separates a premium-looking render from a
- * plastic one — and it replaces an HDR file that would otherwise have been the
- * single largest asset in the app.
- *
- * Baked once per theme and reused for every object; the bake is a real GPU cost
- * and does not belong on the path the user takes when opening something.
+ * Subtle studio turntable calibration ring under the contact shadow.
+ * Adds crisp depth and grounding without heavy geometry or external assets.
  */
-export function studioEnvironment(renderer: THREE.WebGLRenderer, mode: 'dark' | 'light' = 'dark') {
-  const width = 32;
-  const height = 16;
+export function turntableRingTexture(mode: 'dark' | 'light' = 'light') {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  const centre = (size - 1) / 2;
+  const base = mode === 'dark' ? [210, 224, 245] : [30, 42, 58];
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = (x - centre) / centre;
+      const dy = (y - centre) / centre;
+      const d = Math.hypot(dx, dy);
+      if (d > 1) continue;
+
+      const outerRing = smoothstep(0.91, 0.925, d) * (1 - smoothstep(0.935, 0.95, d)) * 0.55;
+      const innerRing = smoothstep(0.62, 0.632, d) * (1 - smoothstep(0.642, 0.654, d)) * 0.25;
+      const angle = Math.atan2(dy, dx);
+      const tickWave = Math.abs(Math.sin(angle * 18));
+      const tickBand = smoothstep(0.84, 0.855, d) * (1 - smoothstep(0.90, 0.912, d));
+      const tick = tickBand * smoothstep(0.92, 0.985, tickWave) * 0.45;
+      const crossBand = smoothstep(0.95, 0.995, Math.max(Math.abs(Math.cos(angle * 2)), 0)) *
+        smoothstep(0.65, 0.68, d) * (1 - smoothstep(0.82, 0.85, d)) * 0.16;
+
+      const alpha = Math.min(1, outerRing + innerRing + tick + crossBand);
+      if (alpha <= 0.002) continue;
+      const i = (y * size + x) * 4;
+      data[i] = base[0];
+      data[i + 1] = base[1];
+      data[i + 2] = base[2];
+      data[i + 3] = Math.round(alpha * 255);
+    }
+  }
+  return texture(data, size, size, false);
+}
+
+/**
+ * CPU-baked CubeUV studio environment (336×64 RGBA8 DataTexture).
+ *
+ * Replaces Three.js PMREMGenerator, which allocates HalfFloatType (RGBA16F)
+ * offscreen render targets that silently produce uninitialized/corrupted VRAM
+ * reflections (pure white/black/magenta streaks) on MediaTek Mali-G52 GPUs
+ * under expo-gl. Writing exact CubeUV tiles directly on CPU takes ~1ms, uses
+ * zero FBOs or HalfFloat extensions, and renders identically on every GPU.
+ */
+export function studioEnvironment(_renderer: THREE.WebGLRenderer, mode: 'dark' | 'light' = 'dark') {
+  const cubeSize = 16; // maxMip = 4
+  const width = 3 * Math.max(cubeSize, 7 * 16); // 336
+  const height = 4 * cubeSize; // 64
   const data = new Uint8Array(width * height * 4);
 
-  // What a metal object reflects is the room it is in. On the dark theme that
-  // is a lit ceiling over a black floor, which is what gives the models their
-  // deep contrast; on the light theme it has to become an actual bright room,
-  // or the same metal reads as dirty grey against a white page.
-  const sky = new THREE.Color(mode === 'dark' ? '#dfe7f2' : '#ffffff');
-  const floor = new THREE.Color(mode === 'dark' ? '#0a0d12' : '#b9c0cb');
-  // A brighter panel on one side, so a highlight travels across metal as the
-  // object turns. Neutral: the object's accent reaches the model through the
-  // rim light, and putting it in the reflections too simply repainted the whole
-  // body in that colour — a grey nacelle came out looking like polished copper.
-  const panelColour = new THREE.Color('#ffffff');
-  const mixed = new THREE.Color();
+  // Linear-space studio colors (since the CubeUV texture is LinearSRGBColorSpace)
+  const sky = new THREE.Color(mode === 'dark' ? '#d8e4f5' : '#f6f8fc').convertSRGBToLinear();
+  const horizon = new THREE.Color(mode === 'dark' ? '#3a4659' : '#d2dae6').convertSRGBToLinear();
+  const floor = new THREE.Color(mode === 'dark' ? '#0e131b' : '#aeb8c6').convertSRGBToLinear();
+  const keyPanel = new THREE.Color(mode === 'dark' ? '#fff7eb' : '#ffffff').convertSRGBToLinear();
+  const fillPanel = new THREE.Color(mode === 'dark' ? '#b8d4ff' : '#e4efff').convertSRGBToLinear();
+  const keyDir = new THREE.Vector3(0.52, 0.72, 0.46).normalize();
+  const fillDir = new THREE.Vector3(-0.70, 0.30, 0.65).normalize();
+  const dir = new THREE.Vector3();
+  const color = new THREE.Color();
 
-  for (let y = 0; y < height; y += 1) {
-    const t = 1 - y / (height - 1); // 1 at the top
-    for (let x = 0; x < width; x += 1) {
-      mixed.copy(floor).lerp(sky, Math.pow(t, 0.55));
-      const around = x / width;
-      const panel = Math.max(0, 1 - Math.abs(around - 0.28) * 7) * Math.max(0, t - 0.25);
-      mixed.lerp(panelColour, panel * 0.35);
+  // Fill entire buffer with safe neutral studio bounce so border taps never read 0.
+  const avg = floor.clone().lerp(sky, 0.55);
+  for (let i = 0; i < width * height; i += 1) {
+    data[i * 4] = Math.round(THREE.MathUtils.clamp(avg.r, 0, 1) * 255);
+    data[i * 4 + 1] = Math.round(THREE.MathUtils.clamp(avg.g, 0, 1) * 255);
+    data[i * 4 + 2] = Math.round(THREE.MathUtils.clamp(avg.b, 0, 1) * 255);
+    data[i * 4 + 3] = 255;
+  }
 
-      const i = (y * width + x) * 4;
-      data[i] = mixed.r * 255;
-      data[i + 1] = mixed.g * 255;
-      data[i + 2] = mixed.b * 255;
-      data[i + 3] = 255;
+  for (let filterInt = 0; filterInt < 7; filterInt += 1) {
+    const blur = filterInt / 6; // 0 = glossy mirror, 1 = diffuse roughness
+    const specExp = 18 * Math.pow(1 - blur * 0.85, 2) + 1.2;
+    const panelStrength = (1 - blur * 0.65) * (mode === 'dark' ? 0.55 : 0.38);
+
+    for (let face = 0; face < 6; face += 1) {
+      const tileCol = face % 3;
+      const tileRow = face > 2 ? 1 : 0;
+      const originX = filterInt * 48 + tileCol * cubeSize;
+      const originY = tileRow * cubeSize;
+
+      for (let py = 0; py < cubeSize; py += 1) {
+        const v = THREE.MathUtils.clamp(((py + 0.5 - 1) / (cubeSize - 2)) * 2 - 1, -1, 1);
+        for (let px = 0; px < cubeSize; px += 1) {
+          const u = THREE.MathUtils.clamp(((px + 0.5 - 1) / (cubeSize - 2)) * 2 - 1, -1, 1);
+          if (face === 0) dir.set(1, v, u);
+          else if (face === 1) dir.set(-u, 1, -v);
+          else if (face === 2) dir.set(-u, v, 1);
+          else if (face === 3) dir.set(-1, v, -u);
+          else if (face === 4) dir.set(-u, -1, v);
+          else dir.set(u, v, -1);
+          dir.normalize();
+
+          // Soft vertical studio gradient: floor -> horizon -> overhead softbox
+          const up = dir.y * (1 - blur * 0.35);
+          if (up >= 0) {
+            color.copy(horizon).lerp(sky, Math.pow(up, 0.65));
+          } else {
+            color.copy(horizon).lerp(floor, Math.pow(-up, 0.7));
+          }
+
+          // Broad overhead studio softbox + cool fill panel highlights
+          const keyDot = Math.max(0, dir.dot(keyDir));
+          const fillDot = Math.max(0, dir.dot(fillDir));
+          color.lerp(keyPanel, Math.pow(keyDot, specExp) * panelStrength);
+          color.lerp(fillPanel, Math.pow(fillDot, specExp * 0.6) * panelStrength * 0.45);
+
+          const x = originX + px;
+          const y = originY + py;
+          const idx = (y * width + x) * 4;
+          data[idx] = Math.round(THREE.MathUtils.clamp(color.r, 0, 1) * 255);
+          data[idx + 1] = Math.round(THREE.MathUtils.clamp(color.g, 0, 1) * 255);
+          data[idx + 2] = Math.round(THREE.MathUtils.clamp(color.b, 0, 1) * 255);
+          data[idx + 3] = 255;
+        }
+      }
     }
   }
 
-  const source = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
-  source.mapping = THREE.EquirectangularReflectionMapping;
-  source.colorSpace = THREE.SRGBColorSpace;
-  source.needsUpdate = true;
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromEquirectangular(source).texture;
-  pmrem.dispose();
-  source.dispose();
-  return environment;
+  const env = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
+  env.mapping = THREE.CubeUVReflectionMapping;
+  env.colorSpace = THREE.LinearSRGBColorSpace;
+  env.magFilter = THREE.LinearFilter;
+  env.minFilter = THREE.LinearFilter;
+  env.generateMipmaps = false;
+  env.needsUpdate = true;
+  return env;
 }

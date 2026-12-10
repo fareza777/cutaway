@@ -261,6 +261,12 @@ const ENTRIES: Entry[] = [
     icon: require('../../assets/object-icons/francis-turbine.png'),
     translations: { id: require('../../content/id/francis-turbine.json') },
   },
+  {
+    doc: require('../../content/steam-locomotive.json') as ObjectDoc,
+    model: require('../../assets/models/steam_locomotive.glb'),
+    icon: require('../../assets/object-icons/steam-locomotive.png'),
+    translations: { id: require('../../content/id/steam-locomotive.json') },
+  },
 ];
 
 const BY_ID = new Map(ENTRIES.map((entry) => [entry.doc.id, entry]));

@@ -1,0 +1,492 @@
+{
+  "schema": 1,
+  "id": "steam-locomotive",
+  "title": "4-6-2 Steam Locomotive",
+  "subtitle": "Superheated boiler, valve gear & coupled driving wheels",
+  "category": "Mechanical",
+  "accent": "#E8873E",
+  "summary": "An express Pacific-type steam locomotive converts coal heat into sustained tractive effort. Hot gases roar from the copper firebox through fire tubes and superheater flues to boil and dry high-pressure steam, which twin piston valves meter into double-acting cylinders that drive six huge coupled wheels via crossheads, connecting rods, and Walschaerts valve gear.",
+  "scale": "≈ 15 m engine length · 2.0 m driving wheels",
+  "model": "steam_locomotive",
+  "cutAxis": "z",
+  "restRotation": [0.10, -0.52, 0.02],
+  "parts": [
+    {
+      "id": "boiler_cladding",
+      "nodes": ["boiler_cladding"],
+      "name": "Boiler Cladding Jacket",
+      "short": "Insulated steel casing wrapped around the boiler barrel and firebox",
+      "detail": "Thin sheet-steel lagging panels clamped by brass bands hold mineral-wool insulation tightly against the pressure vessel. Keeping heat inside the barrel cuts fuel loss in freezing slipstreams and keeps the outer skin smooth for airflow.",
+      "layer": 0,
+      "explode": [0, 0.95, 0]
+    },
+    {
+      "id": "smokebox_shell",
+      "nodes": ["smokebox_shell"],
+      "name": "Smokebox & Hinged Door",
+      "short": "Airtight front drum where spent flue gas mixes with exhaust steam",
+      "detail": "Sealed by central locking darts, the smokebox maintains a partial vacuum drawn by the blastpipe. Opening the convex front door gives shed crews access to clean ash, sweep the fire tubes, and inspect the superheater header.",
+      "layer": 0,
+      "explode": [1.15, 0.45, 0]
+    },
+    {
+      "id": "smokestack",
+      "nodes": ["smokestack"],
+      "name": "Smokestack Chimney",
+      "short": "Tapered cast-iron chimney directing exhaust steam and smoke upward",
+      "detail": "Working as the diffuser half of an ejector pump, the flared chimney matches the blastpipe nozzle below. Its height lifts corrosive smoke clear of the cab windows so the driver retains a forward view.",
+      "layer": 0,
+      "explode": [0.75, 1.25, 0]
+    },
+    {
+      "id": "steam_dome",
+      "nodes": ["steam_dome"],
+      "name": "Steam Dome",
+      "short": "Tall collector housing drawing dry steam well above the boiling water",
+      "detail": "Placed at the highest point of the boiler barrel, the dome keeps liquid water splashes away from the regulator intake even when the locomotive pitches over steep gradients or accelerates hard.",
+      "layer": 0,
+      "explode": [0.15, 1.35, 0]
+    },
+    {
+      "id": "sand_dome",
+      "nodes": ["sand_dome"],
+      "name": "Sand Dome & Delivery Pipes",
+      "short": "Dry silica sand hopper with pipes aimed ahead of the driving wheels",
+      "detail": "Boiler heat keeps the sand bone-dry so it flows freely down the narrow delivery pipes onto damp or frosty rails, multiplying wheel-to-rail friction when starting a heavy express train.",
+      "layer": 0,
+      "explode": [-0.30, 1.30, 0]
+    },
+    {
+      "id": "cab_house",
+      "nodes": ["cab_house"],
+      "name": "Engineer's Cab",
+      "short": "Riveted weather shelter housing the driver, fireman, and controls",
+      "detail": "Built with an arched ventilated roof and forward spectacle windows, the cab shields the footplate crew from wind and sparks while leaving the backhead open for firing coal into the grate.",
+      "layer": 0,
+      "explode": [-1.25, 0.65, 0]
+    },
+    {
+      "id": "running_boards",
+      "nodes": ["running_boards"],
+      "name": "Running Boards & Handrails",
+      "short": "Side walkways, handrails, and cab steps running along both flanks",
+      "detail": "Heavy steel walkways span the full length of the locomotive, giving maintenance crews safe footing to oil motion pins, inspect sand pipes, and walk forward to the smokebox.",
+      "layer": 0,
+      "explode": [0, 0.15, 0.95]
+    },
+    {
+      "id": "cowcatcher_pilot",
+      "nodes": ["cowcatcher_pilot"],
+      "name": "Cowcatcher Pilot & Buffer Beam",
+      "short": "Slatted V-shaped front deflector, steel buffer beam, and coupler",
+      "detail": "Angled steel bars sweep track debris sideways rather than letting it wedge under the leading wheels, while the massive front beam absorbs shunting impacts through the knuckle coupler.",
+      "layer": 0,
+      "explode": [1.35, -0.25, 0]
+    },
+    {
+      "id": "headlamp",
+      "nodes": ["headlamp"],
+      "name": "Locomotive Headlamp",
+      "short": "Parabolic front spotlight illuminating the track ahead at night",
+      "detail": "Mounted high on the smokebox front with a deep reflector cone and brass bezel, the headlamp projects a tight beam far down the rails so signals and level crossings appear in time to brake.",
+      "layer": 0,
+      "explode": [1.35, 0.95, 0]
+    },
+    {
+      "id": "air_brake_compressor",
+      "nodes": ["air_brake_compressor"],
+      "name": "Air Brake Compressor & Reservoirs",
+      "short": "Steam-driven air pump and twin storage tanks powering train brakes",
+      "detail": "A finned cross-compound steam pump charges the twin main air reservoirs beneath the running boards. Pressurized air keeps the continuous brake pipe charged along the entire train; dropping pipe pressure applies every car's brakes.",
+      "layer": 0,
+      "explode": [0.20, -0.10, -1.10]
+    },
+    {
+      "id": "safety_valves",
+      "nodes": ["safety_valves"],
+      "name": "Pop Safety Valves",
+      "short": "Twin spring-loaded brass relief valves preventing boiler overpressure",
+      "detail": "Calibrated to lift sharply at maximum working pressure, the twin pop valves vent excess steam directly to the sky if boiler pressure climbs while the train stands stationary.",
+      "layer": 0,
+      "explode": [-0.65, 1.30, 0]
+    },
+    {
+      "id": "boiler_pressure_shell",
+      "nodes": ["boiler_pressure_shell"],
+      "name": "Boiler Pressure Vessel",
+      "short": "Heavy steel water barrel sealed at both ends by drilled tubeplates",
+      "detail": "Constructed from thick rolled boiler plate to withstand over 16 bar of internal pressure, the vessel holds thousands of liters of boiling water surrounding the firebox and fire tubes.",
+      "layer": 1,
+      "explode": [0, 0.55, 0]
+    },
+    {
+      "id": "copper_firebox",
+      "nodes": ["copper_firebox"],
+      "name": "Copper Firebox & Brick Arch",
+      "short": "Inner furnace chamber surrounded by water jackets and staybolts",
+      "detail": "Copper conducts radiant coal heat rapidly into the surrounding boiler water, while hundreds of staybolts brace its flat walls against crushing pressure. The sloped refractory brick arch swirls flames upward for complete combustion.",
+      "layer": 1,
+      "explode": [-0.85, 0.35, 0]
+    },
+    {
+      "id": "fire_grate_ashpan",
+      "nodes": ["fire_grate_ashpan"],
+      "name": "Fire Grate & Ashpan",
+      "short": "Rocking cast-iron firebars and lower ash hopper with draft dampers",
+      "detail": "Burning coal rests on slotted cast-iron firebars that admit primary combustion air from below. Opening the front or rear ashpan damper controls airflow, while rocking the grate shakes spent clinker into the hopper.",
+      "layer": 1,
+      "explode": [-0.85, -0.35, 0]
+    },
+    {
+      "id": "fire_tubes_bundle",
+      "nodes": ["fire_tubes_bundle"],
+      "name": "Fire Tubes & Flues Bundle",
+      "short": "Horizontal gas passages transferring heat across the boiler water",
+      "detail": "Twelve lower fire tubes and six larger upper flues multiply heat-exchange surface area between the firebox and smokebox. Boiling water floods the outside of every tube so flue gas sheds most of its thermal energy before exiting.",
+      "layer": 1,
+      "explode": [0.10, 0.25, 0]
+    },
+    {
+      "id": "superheater_elements",
+      "nodes": ["superheater_elements"],
+      "name": "Superheater Header & Loops",
+      "short": "Hairpin steam loops inside the upper flues heating steam beyond boiling",
+      "detail": "Saturated steam enters the smokebox header and loops back deep inside the hottest upper flues before returning. Raising steam temperature past 350 °C eliminates cylinder condensation and cuts coal consumption dramatically.",
+      "layer": 1,
+      "explode": [0.65, 0.72, 0]
+    },
+    {
+      "id": "regulator_valve",
+      "nodes": ["regulator_valve"],
+      "name": "Regulator Throttle Valve",
+      "short": "Dome-mounted slide valve metering steam flow from the boiler",
+      "detail": "Linked by a long internal rod to the cab handle, the regulator opens calibrated ports inside the steam dome to control how much pressurized steam enters the main dry steam pipe.",
+      "layer": 1,
+      "explode": [0.15, 0.92, 0]
+    },
+    {
+      "id": "dry_steam_pipe",
+      "nodes": ["dry_steam_pipe"],
+      "name": "Dry Steam Main & Branch Pipes",
+      "short": "High-pressure steam conduits linking regulator, superheater, and cylinders",
+      "detail": "The large central pipe carries dry saturated steam forward into the superheater header, and twin curved branch pipes route superheated steam down inside the smokebox directly into each cylinder's valve chest.",
+      "layer": 1,
+      "explode": [0.55, 0.45, 0]
+    },
+    {
+      "id": "blastpipe_petticoat",
+      "nodes": ["blastpipe_petticoat"],
+      "name": "Blastpipe & Petticoat Draft",
+      "short": "Exhaust steam nozzle that pulls fresh air through the firebed",
+      "detail": "Spent steam leaving the cylinders shoots upward through the convergent blastpipe into the flared petticoat pipe. That pulsing jet creates a self-regulating draft: harder engine work automatically fans a hotter fire.",
+      "layer": 1,
+      "explode": [0.95, 0.35, 0]
+    },
+    {
+      "id": "cab_backhead_controls",
+      "nodes": ["cab_backhead_controls"],
+      "name": "Cab Backhead Controls",
+      "short": "Firehole door, throttle lever, reverse wheel, pressure gauges & sight glass",
+      "detail": "Every critical boiler reading and mechanical input meets the crew at the backhead: twin Bourdon gauges track boiler and brake-pipe pressure, the water sight glass prevents a dry crown sheet, and the screw reverser adjusts valve cutoff.",
+      "layer": 1,
+      "explode": [-1.10, 0.25, 0]
+    },
+    {
+      "id": "feedwater_injectors",
+      "nodes": ["feedwater_injectors"],
+      "name": "Live-Steam Feedwater Injectors",
+      "short": "No-moving-parts steam jets forcing cold tender water into the boiler",
+      "detail": "Using a condensing supersonic steam jet inside tapered bronze cones, each injector accelerates cold water to a dynamic pressure higher than the boiler itself, forcing fresh feedwater past the top clack check valves.",
+      "layer": 1,
+      "explode": [-0.35, -0.05, 0.85]
+    },
+    {
+      "id": "steam_cylinders",
+      "nodes": ["steam_cylinders"],
+      "name": "Double-Acting Steam Cylinders",
+      "short": "Twin cast-iron power cylinders and bolted horizontal slidebars",
+      "detail": "Live steam pushes alternately on both faces of each piston, giving four power impulses per wheel revolution across the two cylinders. Integrated twin slidebars guide the crosshead straight along the bore centerline.",
+      "layer": 2,
+      "explode": [0.85, -0.25, 0.78]
+    },
+    {
+      "id": "pistons_rods",
+      "nodes": ["pistons_rods"],
+      "name": "Pistons & Piston Rods",
+      "short": "Sealed steel pistons translating steam pressure into reciprocating thrust",
+      "detail": "Split cast-iron rings seal high-pressure steam on each face of the piston while heavy ground steel rods transmit huge alternating push-and-pull forces out through metallic gland packing to the crossheads.",
+      "layer": 2,
+      "explode": [0.65, -0.22, 0.96],
+      "motion": { "slide": { "axis": "x", "amplitude": 0.13, "phase": 0 } }
+    },
+    {
+      "id": "valve_chests",
+      "nodes": ["valve_chests"],
+      "name": "Piston Valve Chests",
+      "short": "Cylindrical steam chests with sliding spool valves timing intake and exhaust",
+      "detail": "Positioned directly above the main cylinders, balanced spool valves shuttle 90 degrees out of phase with the pistons. They admit live steam, cut it off early for expansive economy, and open exhaust ports to the blastpipe.",
+      "layer": 2,
+      "explode": [0.82, 0.08, 0.86],
+      "motion": { "slide": { "axis": "x", "amplitude": 0.075, "phase": 0 } }
+    },
+    {
+      "id": "crossheads",
+      "nodes": ["crossheads"],
+      "name": "Sliding Crossheads",
+      "short": "Guided steel blocks absorbing vertical rod thrust off the piston rod",
+      "detail": "Because the connecting rod swings up and down as the wheel turns, the crosshead slides along fixed horizontal guide bars to absorb all vertical side force so the piston rod never bends inside its seal.",
+      "layer": 2,
+      "explode": [0.32, -0.28, 0.92],
+      "motion": { "slide": { "axis": "x", "amplitude": 0.13, "phase": 0 } }
+    },
+    {
+      "id": "main_connecting_rods",
+      "nodes": ["main_connecting_rods"],
+      "name": "Main Connecting Rods",
+      "short": "Forged I-beam rods converting linear crosshead motion into wheel rotation",
+      "detail": "Fluted to maximize stiffness for minimal reciprocating mass, the twin main rods couple each crosshead wrist pin directly to the heavy crankpin on the center driving axle.",
+      "layer": 2,
+      "explode": [0.10, -0.35, 1.05],
+      "motion": {
+        "slide": { "axis": "x", "amplitude": 0.13, "phase": 0 },
+        "swing": { "axis": "z", "amplitude": 0.07, "phase": 0 }
+      }
+    },
+    {
+      "id": "coupling_side_rods",
+      "nodes": ["coupling_side_rods"],
+      "name": "Coupling Side Rods",
+      "short": "Steel rods locking all three pairs of driving wheels in synchronized rotation",
+      "detail": "By tying the front, main, and rear crankpins together at identical quartered angles, the coupling rods share cylinder torque across all six driving wheels to triple available traction without wheelspin.",
+      "layer": 2,
+      "explode": [-0.15, -0.45, 0.92],
+      "motion": { "slide": { "axis": "x", "amplitude": 0.12, "phase": 0 } }
+    },
+    {
+      "id": "walschaerts_gear",
+      "nodes": ["walschaerts_gear"],
+      "name": "Walschaerts Valve Gear",
+      "short": "External eccentric crank, expansion link & combination lever timing valves",
+      "detail": "Invented for easy maintenance outside the frame, Walschaerts gear blends two motions: the eccentric crank drives the curved expansion link while the crosshead adds lead via the combination lever. Raising or lowering the radius rod reverses direction and tunes steam cutoff.",
+      "layer": 2,
+      "explode": [0.18, -0.18, 1.22],
+      "motion": { "swing": { "axis": "z", "amplitude": 0.15, "phase": 0 } }
+    },
+    {
+      "id": "bar_main_frame",
+      "nodes": ["bar_main_frame"],
+      "name": "Steel Bar Main Frame",
+      "short": "Twin structural steel side frames, hornblocks, and cross-stretchers",
+      "detail": "Cut from thick forged steel plate and braced by heavy transverse stretchers, the main frame carries the boiler weight, anchors the cylinders, and guides every driving axlebox inside vertical hornblock slots.",
+      "layer": 3,
+      "explode": [0, -0.25, 0]
+    },
+    {
+      "id": "leading_bogie_frame",
+      "nodes": ["leading_bogie_frame"],
+      "name": "Leading Bogie Frame",
+      "short": "Swiveling 4-wheel front truck guiding the locomotive into curves",
+      "detail": "Pivoting smoothly around a central kingpin bolster beneath the cylinders, the leading bogie steers the long rigid driving wheelbase safely through high-speed turnouts and track curves.",
+      "layer": 3,
+      "explode": [0.85, -0.65, 0]
+    },
+    {
+      "id": "leading_axle_front",
+      "nodes": ["leading_axle_front"],
+      "name": "Front Leading Wheelset",
+      "short": "First pair of smaller spoked guiding wheels ahead of the cylinders",
+      "detail": "Half the diameter of the main drivers, these flanged steel-tired wheels rotate twice as fast to track curves smoothly and support the heavy front smokebox overhang.",
+      "layer": 3,
+      "explode": [1.15, -0.82, 0],
+      "motion": { "spin": { "axis": "z", "ratio": -2.0 } }
+    },
+    {
+      "id": "leading_axle_rear",
+      "nodes": ["leading_axle_rear"],
+      "name": "Rear Leading Wheelset",
+      "short": "Second pair of guiding wheels completing the 4-wheel front bogie",
+      "detail": "Paired with the front axle inside the swiveling bogie frame, this wheelset distributes front-end load evenly across the rails and dampens lateral hunting at express speed.",
+      "layer": 3,
+      "explode": [0.75, -0.82, 0],
+      "motion": { "spin": { "axis": "z", "ratio": -2.0 } }
+    },
+    {
+      "id": "front_driving_axle",
+      "nodes": ["front_driving_axle"],
+      "name": "Front Driving Wheelset",
+      "short": "First pair of 2-meter spoked coupled driving wheels with counterweights",
+      "detail": "Large wheel diameter allows express speeds above 140 km/h at moderate piston speeds. Crescent lead-filled counterweights opposite the crankpin balance rotating rod mass to stop hammer-blow against the track.",
+      "layer": 3,
+      "explode": [0.35, -0.78, 0],
+      "motion": { "spin": { "axis": "z", "ratio": -1.0 } }
+    },
+    {
+      "id": "main_driving_axle",
+      "nodes": ["main_driving_axle"],
+      "name": "Main Driving Wheelset",
+      "short": "Center coupled driving axle receiving direct thrust from the main rods",
+      "detail": "Carrying the heaviest crankpins and largest counterweights, the center axle absorbs full piston force first before sharing torque fore and aft through the coupling rods.",
+      "layer": 3,
+      "explode": [-0.15, -0.78, 0],
+      "motion": { "spin": { "axis": "z", "ratio": -1.0 } }
+    },
+    {
+      "id": "rear_driving_axle",
+      "nodes": ["rear_driving_axle"],
+      "name": "Rear Driving Wheelset",
+      "short": "Third coupled driving axle completing the six-coupled traction group",
+      "detail": "Quartered 90 degrees between left and right sides like its paired axles, the rear driving wheelset ensures at least one cylinder always has full leverage from a dead stop.",
+      "layer": 3,
+      "explode": [-0.65, -0.78, 0],
+      "motion": { "spin": { "axis": "z", "ratio": -1.0 } }
+    },
+    {
+      "id": "trailing_truck",
+      "nodes": ["trailing_truck"],
+      "name": "Trailing Truck Wheelset",
+      "short": "Rear 2-wheel radial axle supporting the wide Pacific firebox and cab",
+      "detail": "Smaller wheels tucked beneath the cab allow a deep, wide firebox grate without raising the boiler center of gravity—the defining breakthrough of the 4-6-2 Pacific wheel arrangement.",
+      "layer": 3,
+      "explode": [-1.10, -0.82, 0],
+      "motion": { "spin": { "axis": "z", "ratio": -1.55 } }
+    },
+    {
+      "id": "leaf_springs_brakes",
+      "nodes": ["leaf_springs_brakes"],
+      "name": "Leaf Springs & Clasp Brakes",
+      "short": "Equalized multi-leaf suspension springs and air-actuated wheel brake shoes",
+      "detail": "Heavy laminated steel leaf springs linked by equalizing beams keep every driving wheel pressed evenly onto uneven track, while the under-frame brake cylinder pulls cast-iron shoes firmly against all six driving wheel treads.",
+      "layer": 3,
+      "explode": [-0.25, -0.58, 0.55]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Burn coal inside the water-jacketed firebox",
+      "body": "Coal burns fiercely on the rocking fire grate inside the copper firebox. A sloped brick arch forces flames up around the crown sheet so radiant heat transfers rapidly into the surrounding boiler water.",
+      "focus": ["copper_firebox", "fire_grate_ashpan"]
+    },
+    {
+      "title": "Boil water across the fire tubes",
+      "body": "Hot flue gases race forward through the dense bundle of horizontal fire tubes and upper flues submerged inside the boiler pressure vessel, turning thousands of liters of water into high-pressure saturated steam.",
+      "focus": ["boiler_pressure_shell", "fire_tubes_bundle"]
+    },
+    {
+      "title": "Draw dry steam and superheat it",
+      "body": "Opening the regulator valve inside the tall steam dome sends dry steam forward into the superheater header, where hairpin loops inside the hottest flues heat the steam well above boiling point so it will not condense in the cylinders.",
+      "focus": ["regulator_valve", "dry_steam_pipe", "superheater_elements"]
+    },
+    {
+      "title": "Meter steam through the piston valves",
+      "body": "Superheated steam flows down the smokebox branch pipes into the upper piston valve chests. Spool valves driven by Walschaerts gear alternately admit steam to each side of the piston and cut off supply early for expansive efficiency.",
+      "focus": ["valve_chests", "walschaerts_gear", "dry_steam_pipe"]
+    },
+    {
+      "title": "Drive the pistons and guided crossheads",
+      "body": "High-pressure steam shoves the twin pistons back and forth inside the cast-iron cylinders. The sliding crossheads run between rigid steel slidebars so vertical connecting-rod loads never bend the piston rods.",
+      "focus": ["steam_cylinders", "pistons_rods", "crossheads"]
+    },
+    {
+      "title": "Turn linear thrust into coupled traction",
+      "body": "Forged I-beam main connecting rods spin the center driving axle, while fluted coupling side rods lock all three huge driving wheelsets together so all six wheels grip the rails in unison.",
+      "focus": ["main_connecting_rods", "coupling_side_rods", "front_driving_axle", "main_driving_axle", "rear_driving_axle"]
+    },
+    {
+      "title": "Exhaust steam fans a hotter fire",
+      "body": "Spent steam exits the cylinders into the smokebox blastpipe and shoots up the petticoat and smokestack, pulling a partial vacuum that draws fresh oxygen through the fire grate—creating a self-regulating feedback loop.",
+      "focus": ["blastpipe_petticoat", "smokestack", "smokebox_shell"]
+    },
+    {
+      "title": "Replenish water, steer curves, and brake safely",
+      "body": "Live-steam injectors pump cold feedwater into the pressurized boiler, the 4-wheel leading bogie and rear trailing truck steady the heavy frame through curves, and the steam air compressor powers the clasp brakes.",
+      "focus": ["feedwater_injectors", "leading_bogie_frame", "air_brake_compressor", "leaf_springs_brakes"]
+    }
+  ],
+  "quiz": [
+    {
+      "type": "identify",
+      "prompt": "Tap the hairpin tubes that heat steam above its boiling point to prevent cylinder condensation.",
+      "partId": "superheater_elements"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a steam locomotive fire burn hotter automatically when the engine works harder?",
+      "choices": [
+        "An electric fan speeds up with wheel rotation",
+        "Stronger cylinder exhaust through the blastpipe pulls a deeper vacuum through the firebed",
+        "The safety valves blow extra oxygen into the firebox",
+        "The sand dome releases oxidizing grit onto the grate"
+      ],
+      "answer": 1,
+      "explain": "Spent steam shooting out of the blastpipe into the smokestack acts like a vacuum ejector: higher steam demand produces stronger exhaust blasts, which draw more air through the fire grate."
+    },
+    {
+      "type": "identify",
+      "prompt": "Tap the external linkage that times the piston valves and allows the driver to reverse direction.",
+      "partId": "walschaerts_gear"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the primary job of the sliding crosshead running between the horizontal slidebars?",
+      "choices": [
+        "To pump water from the tender into the boiler",
+        "To absorb vertical connecting-rod side loads so the piston rod moves strictly straight",
+        "To regulate pressure inside the main air reservoirs",
+        "To cool superheated steam before it enters the valve chest"
+      ],
+      "answer": 1,
+      "explain": "As the connecting rod swings through an arc around the crankpin, the crosshead transfers vertical thrust into the rigid slidebars, protecting the piston rod and cylinder gland seal from bending."
+    },
+    {
+      "type": "identify",
+      "prompt": "Tap the rods that synchronize all three pairs of large driving wheels for maximum traction.",
+      "partId": "coupling_side_rods"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does the wheel notation '4-6-2' (Pacific type) describe?",
+      "choices": [
+        "4 cylinders, 6 boilers, and 2 smokestacks",
+        "4 leading bogie wheels, 6 coupled driving wheels, and 2 rear trailing wheels",
+        "4 safety valves, 6 fire tubes, and 2 air compressors",
+        "4 bar frames, 6 coupling rods, and 2 crossheads"
+      ],
+      "answer": 1,
+      "explain": "Whyte notation counts total wheels from front to rear: a 4-wheel guiding bogie up front, 6 coupled driving wheels in the middle, and 2 trailing wheels supporting the wide firebox."
+    },
+    {
+      "type": "identify",
+      "prompt": "Tap the furnace chamber made of copper where coal radiates heat into the surrounding boiler water.",
+      "partId": "copper_firebox"
+    },
+    {
+      "type": "choice",
+      "prompt": "How can a live-steam injector push water into a boiler that is already at full working pressure?",
+      "choices": [
+        "It uses an electric high-pressure gear pump",
+        "Condensing supersonic steam transfers high kinetic momentum to cold water in tapered cones",
+        "Gravity alone feeds water from the top of the steam dome",
+        "It temporarily vents the entire boiler to atmospheric pressure"
+      ],
+      "answer": 1,
+      "explain": "Steam rushing through a nozzle condenses on contact with cold water, shrinking dramatically in volume while transferring high momentum into a dense jet whose dynamic pressure forces open the boiler check valve."
+    },
+    {
+      "type": "identify",
+      "prompt": "Tap the twin brass valves atop the boiler that vent steam automatically if pressure gets too high.",
+      "partId": "safety_valves"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why do the driving wheels carry heavy crescent counterweights opposite their crankpins?",
+      "choices": [
+        "To balance the rotating rods and crankpins so the wheels do not hammer the rails at speed",
+        "To store extra sand for climbing wet grades",
+        "To act as flywheel batteries when coasting downhill",
+        "To lock the wheel flanges onto straight track"
+      ],
+      "answer": 0,
+      "explain": "Unbalanced crankpins and heavy steel rods spinning at express speeds would lift and slam the wheels against the rails every revolution; crescent counterweights offset that centrifugal force."
+    }
+  ]
+}
